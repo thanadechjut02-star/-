@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>เกมผจญภัย: อาณาจักรลังกาสุกะ (ม.1)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f7ff;
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+            --surface: #ffffff;
+            --border: #cbd5e1;
+            --ink: #1e293b;
+            --muted: #64748b;
+            
+            --brand-primary: #d97706;
+            --brand-secondary: #0284c7;
+            --brand-gradient: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            --header-gradient: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%);
+            
+            --correct: #16a34a;
+            --correct-bg: #f0fdf4;
+            --correct-border: #86efac;
+            
+            --incorrect: #dc2626;
+            --incorrect-bg: #fef2f2;
+            --incorrect-border: #fca5a5;
+            
+            --radius: 20px;
+            --shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            --font-main: 'Kanit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-display: 'Mitr', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--ink);
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            line-height: 1.6;
+            padding: clamp(0.5rem, 3vw, 1.5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 740px;
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 2px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin: 0 auto;
+        }
+
+        .game-header {
+            padding: clamp(1.2rem, 4vw, 1.8rem) clamp(1rem, 4vw, 2rem);
+            background: var(--header-gradient);
+            color: #ffffff;
+            text-align: center;
+            position: relative;
+        }
+
+        .game-header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.4rem, 5vw, 2.2rem);
+            margin-bottom: 0.2rem;
+            font-weight: 600;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            letter-spacing: 0.5px;
+            word-wrap: break-word;
+        }
+
+        .game-header p {
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            opacity: 0.95;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.15);
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            margin-top: 0.2rem;
+            max-width: 100%;
+        }
+
+        .creator-tag {
+            font-size: clamp(0.78rem, 2.2vw, 0.9rem);
+            color: #fef08a;
+            margin-top: 0.5rem;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            word-wrap: break-word;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.35rem 1rem;
+            border-radius: 25px;
+            border: 1px solid rgba(254, 240, 138, 0.4);
+        }
+
+        .creator-header-img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fef08a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+        }
+
+        .progress-bar-container {
+            background-color: rgba(15, 23, 42, 0.15);
+            height: 8px;
+            width: 100%;
+            display: none;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stage-badge-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(0.6rem, 2vw, 0.9rem) clamp(0.9rem, 3vw, 1.5rem);
+            background-color: #f8fafc;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: clamp(0.8rem, 2.2vw, 0.92rem);
+            font-weight: 600;
+            color: #334155;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .player-info-pill {
+            width: 100%;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            font-size: clamp(0.82rem, 2.3vw, 0.92rem);
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            align-items: center;
+        }
+
+        .badge-chip {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .question-chip {
+            background-color: #f1f5f9;
+            color: #475569;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .score-chip {
+            background-color: #fef3c7;
+            color: #b45309;
+            padding: 0.3rem 0.9rem;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.15);
+            white-space: nowrap;
+        }
+
+        .pass-rule-chip {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-weight: 700;
+            border: 1px solid #86efac;
+            font-size: 0.82rem;
+        }
+
+        .game-stage {
+            padding: clamp(1rem, 3.5vw, 1.75rem);
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .game-stage.active {
+            display: block;
+        }
+
+        /* Creator Profile Banner Card */
+        .creator-profile-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(135deg, #fef3c7 0%, #fffbe6 100%);
+            border: 2px solid #fde68a;
+            border-radius: 16px;
+            padding: 0.9rem 1.1rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.12);
+        }
+
+        .creator-card-img {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #d97706;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+        }
+
+        .creator-card-info h4 {
+            color: #b45309;
+            font-size: clamp(0.95rem, 2.8vw, 1.1rem);
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .creator-card-info p {
+            color: #78350f;
+            font-size: clamp(0.82rem, 2.3vw, 0.92rem);
+            font-weight: 600;
+        }
+
+        /* Student Entry Form & Avatar Selector */
+        .registration-card {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: clamp(1rem, 4vw, 1.75rem);
+            margin-bottom: 1rem;
+        }
+
+        .registration-card h3 {
+            color: #0369a1;
+            font-family: var(--font-display);
+            font-size: clamp(1.15rem, 3.5vw, 1.4rem);
+            margin-bottom: 1.25rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #334155;
+            font-size: clamp(0.88rem, 2.5vw, 0.98rem);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: clamp(0.65rem, 2.5vw, 0.85rem) 1rem;
+            font-family: var(--font-main);
+            font-size: clamp(0.92rem, 2.5vw, 1rem);
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.2s;
+            background-color: #ffffff;
+        }
+
+        .form-control:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Avatar Selector (Quizizz Style) */
+        .avatar-selection-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #334155;
+            font-size: clamp(0.88rem, 2.5vw, 0.98rem);
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .avatar-card {
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.6rem 0.3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .avatar-card:hover {
+            border-color: #0284c7;
+            background-color: #f0f9ff;
+            transform: translateY(-2px);
+        }
+
+        .avatar-card.selected {
+            border-color: #d97706;
+            background-color: #fef3c7;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+            transform: scale(1.05);
+        }
+
+        .avatar-icon {
+            font-size: clamp(1.8rem, 5vw, 2.3rem);
+            line-height: 1.2;
+            margin-bottom: 0.2rem;
+        }
+
+        .avatar-label {
+            font-size: clamp(0.72rem, 2.1vw, 0.82rem);
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .btn-start-game {
+            width: 100%;
+            padding: clamp(0.8rem, 2.8vw, 1rem);
+            font-family: var(--font-main);
+            font-size: clamp(1rem, 3vw, 1.15rem);
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+            margin-top: 0.5rem;
+            touch-action: manipulation;
+        }
+
+        .btn-start-game:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.4);
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.9rem;
+            margin-top: 0.4rem;
+            display: none;
+            font-weight: 600;
+        }
+
+        .image-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 3px solid #e2e8f0;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+            background-color: #f1f5f9;
+            min-height: clamp(160px, 35vw, 220px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .svg-illustration {
+            width: 100%;
+            height: clamp(160px, 35vw, 220px);
+            display: block;
+        }
+
+        .image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(15, 23, 42, 0.88));
+            color: #ffffff;
+            padding: clamp(0.7rem, 2vw, 1.1rem) 0.8rem 0.5rem;
+            font-size: clamp(0.78rem, 2.2vw, 0.9rem);
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .scenario {
+            margin-bottom: 1.25rem;
+            text-align: center;
+            font-size: clamp(0.92rem, 2.8vw, 1.05rem);
+            color: #1e293b;
+            background-color: #f8fafc;
+            padding: clamp(0.75rem, 2.5vw, 1rem) clamp(0.85rem, 3vw, 1.25rem);
+            border-radius: 14px;
+            border-left: 5px solid #0284c7;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            word-wrap: break-word;
+        }
+
+        .question {
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            font-size: clamp(1rem, 3vw, 1.15rem);
+            text-align: center;
+            color: #0f172a;
+            word-wrap: break-word;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.5rem, 2vw, 0.75rem);
+        }
+
+        .btn-option {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 48px;
+            padding: clamp(0.7rem, 2.2vw, 0.95rem) clamp(0.85rem, 2.5vw, 1.2rem);
+            font-family: var(--font-main);
+            font-size: clamp(0.88rem, 2.6vw, 1rem);
+            color: #334155;
+            background-color: var(--surface);
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.03);
+            touch-action: manipulation;
+            word-wrap: break-word;
+        }
+
+        .option-prefix {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(28px, 6vw, 32px);
+            height: clamp(28px, 6vw, 32px);
+            background-color: #e0f2fe;
+            color: #0284c7;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            margin-right: clamp(8px, 2.5vw, 12px);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            background-color: #f0f9ff;
+            border-color: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(2, 132, 199, 0.12);
+            color: #0369a1;
+        }
+
+        .btn-option:hover:not(:disabled) .option-prefix {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+
+        .btn-option.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .btn-option.correct .option-prefix {
+            background-color: var(--correct);
+            color: white;
+        }
+
+        .btn-option.incorrect {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .btn-option.incorrect .option-prefix {
+            background-color: var(--incorrect);
+            color: white;
+        }
+
+        .btn-option:disabled {
+            cursor: default;
+            opacity: 0.95;
+        }
+
+        .feedback {
+            margin-top: 1.25rem;
+            padding: clamp(0.85rem, 2.5vw, 1.1rem) clamp(0.9rem, 3vw, 1.25rem);
+            border-radius: 14px;
+            font-size: clamp(0.88rem, 2.6vw, 1.02rem);
+            display: none;
+            line-height: 1.6;
+            animation: fadeIn 0.3s ease;
+            word-wrap: break-word;
+        }
+
+        .feedback.correct {
+            background-color: var(--correct-bg);
+            color: #14532d;
+            border: 2px solid var(--correct-border);
+        }
+        
+        .feedback.incorrect {
+            background-color: var(--incorrect-bg);
+            color: #7f1d1d;
+            border: 2px solid var(--incorrect-border);
+        }
+
+        .stage-result-card {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .stage-result-card.passed {
+            border-color: #86efac;
+            background-color: #f0fdf4;
+            color: #14532d;
+        }
+
+        .stage-result-card.failed {
+            border-color: #fca5a5;
+            background-color: #fef2f2;
+            color: #7f1d1d;
+        }
+
+        .actions-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.35rem;
+            gap: 0.75rem;
+        }
+        
+        .btn-action {
+            width: 100%;
+            min-height: 48px;
+            padding: 0.85rem 1.8rem;
+            font-family: var(--font-main);
+            font-size: clamp(0.95rem, 2.8vw, 1.05rem);
+            font-weight: 700;
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            touch-action: manipulation;
+        }
+
+        .btn-primary-action {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
+        }
+
+        .btn-retry-action {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        
+        #final-screen {
+            text-align: center;
+            padding: clamp(1.25rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem);
+        }
+        
+        #final-screen h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+            margin-bottom: 0.5rem;
+            color: #0369a1;
+        }
+
+        .final-badge {
+            font-size: clamp(3.2rem, 10vw, 4.5rem);
+            margin-bottom: 0.5rem;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .student-profile-card {
+            background-color: #fef3c7;
+            border: 2px solid #fde68a;
+            border-radius: 14px;
+            padding: 0.9rem 1.1rem;
+            margin: 1rem 0;
+            color: #78350f;
+            text-align: left;
+            font-size: clamp(0.88rem, 2.6vw, 1.05rem);
+        }
+
+        .student-profile-card h4 {
+            color: #b45309;
+            margin-bottom: 0.4rem;
+            font-size: clamp(0.95rem, 2.8vw, 1.1rem);
+        }
+
+        .rank-title {
+            display: inline-block;
+            background-color: #0284c7;
+            color: #ffffff;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+            margin-top: 0.4rem;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+            max-width: 100%;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .final-summary {
+            background-color: #f0f9ff;
+            padding: clamp(0.9rem, 3vw, 1.35rem);
+            border-radius: 16px;
+            margin: 1.25rem 0;
+            border: 2px solid #bae6fd;
+            text-align: left;
+            font-size: clamp(0.85rem, 2.5vw, 0.98rem);
+        }
+
+        .final-summary h4 {
+            color: #0369a1;
+            margin-bottom: 0.75rem;
+            font-size: clamp(0.95rem, 2.8vw, 1.1rem);
+        }
+
+        .final-summary ul {
+            padding-left: 1.25rem;
+        }
+
+        .final-summary li {
+            margin-bottom: 0.5rem;
+            color: #334155;
+        }
+
+        .page-footer {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: clamp(0.78rem, 2.2vw, 0.88rem);
+            color: #64748b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-creator-img {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #0284c7;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0.4rem;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .stage-badge-bar {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .player-info-pill {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .actions-bar {
+                justify-content: center;
+            }
+            .creator-profile-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="game-header">
+            <h1 id="game-title">การผจญภัยในอาณาจักร "ลังกาสุกะ"</h1>
+            <p id="game-subtitle">🎯 เกมประวัติศาสตร์โต้ตอบ 5 ด่าน (สุ่ม 25 จาก 50 ข้อ | เกณฑ์ผ่าน 80%)</p>
+            <div class="creator-tag">
+                <img src="data:image/jpeg;base64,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" alt="Thanadech Jutisongkhla" class="creator-header-img" />
+                <span>Created by Thanadech Jutisongkhla ชั้น ม.1/2 เลขที่ 7</span>
+            </div>
+        </div>
+
+        <div id="progress-bar-container" class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar-fill"></div>
+        </div>
+
+        <div id="stage-badge" class="stage-badge-bar">
+            <div id="player-info-pill" class="player-info-pill">
+                <span id="player-name-display">👤 ผู้เล่น: -</span>
+                <span id="player-class-display">ชั้น: - | เลขที่: -</span>
+            </div>
+            <span id="stage-count-text" class="badge-chip">ด่านที่ 1/5</span>
+            <span id="question-count-text" class="question-chip">ข้อ 1/5 (รวม 1/25)</span>
+            <span id="score-text" class="score-chip">⭐ คะแนน: 0 / 250</span>
+            <span class="pass-rule-chip">🎯 เกณฑ์ผ่าน: 80% (4/5 ข้อ)</span>
+        </div>
+
+        <div id="game-area">
+            <!-- Registration Screen Initial View -->
+            <div id="registration-screen" class="game-stage active">
+                
+                <!-- Creator Profile Banner Card -->
+                <div class="creator-profile-card">
+                    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAFIAPYDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAABAADBQYCBwgBCf/EAEIQAAEDAgQEBAMFBgQGAgMAAAECAxEABAUSITEGQVFhBxMicYGRoQgUMrHBI0JS0eHwFRZi8SQzNEOCohhyJUSD/8QAGgEAAgMBAQAAAAAAAAAAAAAAAQMAAgQFBv/EADARAAICAQMCBAMJAQEBAAAAAAABAhEDEiExBEETUWHwIoGhBRQjMnGRscHRQuHx/9oADAMBAAIRAxEAPwDv+vCKypVCDDjQVQdxZeYNND1qSisVJnepdCpQTK7c2GWZE0C5bEctKtDzQI2qMurYgqMb8qbGfmZ3GiDW3BodxsdKknWYmhltyKaBEc43Heh3GuXxqTW38qHdb5ig2Wojy3BisFNQNvhRqmvV/Sm1NyOnvSmyyQCpuO4ptTY9qMWgnTYU0tOpgmgGgXypG3zpoojvPKiikyawiOwqjZZIE8sfiInXnWKm57H50UQSdNqwUiDJ1/WqsIGWhAM6c68LPQaUWpOs8xXmRJOtSyAK2pgU0pr1b6ctKPUg6xI0gGmlI0mIqgQIoMbadKbyamaNyanbUU2tHM1CAuSAJ1rHIBtv86Jyk6DaKwySSdI7UAg4ACZ60onSncs6RrMzXmWP5dKBBop9MHruedeK0GuvanIgHX2ppYEciIqBFnM8hy3pVhlBgEaRy0pUAnSVKlSrQWFXhE17SqEG1Jmhnmc3KjCKbWmaguUbIS4tyJ0qPcbj/ap99qQYqKuEQo6U6LszNURy0giaYWmi3QAaFcPwqzLA6hrrvTK9J508vQ0ys8qWWQwsRtBmmFJg68qfX1plcHlQCMka1gR6vb606RrWCj/cUvgKGlax9dKwI10ECnVA6HrWGh+PKqhMdT7VifSJ2rKdNorwjbQRQLDRQCdawUjXrOutPHcHl0rEp9RBoAByiOkbVgUEmQOWgFPwJ+lNKEJA+m1AgxkG25HIVjl12/rT0RPKsSkRBqEGVJJCifjTShKiY1HSiFJ201NNmDPI9agRkgDYb0wpIOqpEc6IWJA/OmFiARsR9Kqyww5tJpVkqQJntSqEOkqVKlWgseV7SpVCCrEisqxVUIC3AABNQ90YqYf2NRFzuf0pkDJLkjnDJoZczFFu86FX86YyIHUIJplSd+dELGlMHffXrS2WQwpMimViO9Emcuh1plSYnf2qoRlQpspp8gHY9qbKTVGWoYVqOtNxyGvvT6hzptSdRHvrVA0NySRM+5rA7RyrNQIVTZGpE1GShFUiAYArAnLHevYjasFaq0+dAIlHXL0ppQJPY7c5r38X56c6xWeUg6xrQAYKHQz786xA35g16TrpomkeQjsBFQJjoT71goRv+VZGAddfjWBMgzRChlek9NtaYWe8+wohRI9ukbUy6IB1oBBnjrvtzmlWUFR0pVUh0jSpUq0FhUqVKoQVYKMCsiYptZgVAPgFuFQCairhUmpC6XpUa7rTYmR8gThNDrEGinBqaHUNeVWZYHcEimlA66zT6xNNL5CllgdxPtTahO5mn1p1ptSdNoqrCMqGvt9KbUmnymRrp702pPelssMkaE7dqwUJjvT6k6/nWCkn2qthBnBqdRprTRHqPTmKKUgA67b60yUmT+tSwjBT10HfnTagY5nXlRCh7x1FNrA5mqgBlNzMGegrFWkCf60+Ux+W9N5SdJmaJBjXUjXrNYQTIBkTsadUkDfcd6bKY217dqgDFQHvppWB1npTivYdqaIMEzFEJgoA6TrTLmgGutPbjUj8q8ZYL7wEQmYMVWyWOWNlnSSYBPWlUllS2jKBGvSlQK2bvpUqVaBwq8OlKYrEqqAETTDrkV645vrQVy/oQKiVipSGbl3MqJ1qMunVqdaYZR5j7qwhtA3KiYAohxzUk8uVGcGrbt8RxTHXwlTOEWxWhBMZnFghIn2BH/kK2Yo3vV17X1MWWWlVdX7b+SHLzgDF2vNFndWeJvsgefasOQ42TrEH9YJ6VWE3ErW24lTTqCUrbWMqknoQdqGbunmro4h95cZxBSlOl9swqTudOWpq0tY9hnG7bdrjoRYYxGRjF2UgJWeQcA+HbeMvPTLFa8/Wv67r9N/QyQzNPy9Lv69n+u3qivqimlU9fWd3gmIvYfiDflXLR11kKB2Uk8wf71plShqZrnzi4OmdXHJZFaMFjfrTSte9Mv4rZsLKHblltYE5VLAJ+FVvGfFzhPhi4DOKYqzauAkEKkx7ga/Sl03wMpLktCmzz0nrWOUfCqXc+O3AS0Z2+JbZxeXMRsB031+BFQKPtJcEutlxOIoSkEghStdOegIj41PDl5A1RXc2eU8xWKkQI5HpVN4b8ZeE+Krv7rYYqy4+RIbzamrgh5FygKbcS4nqkgiaU4tcl7T4G1J3HWmlp70SdRB2IimlpknWqkB1fSmljQ6U65Dc5iKleH+CsZ4sBXY2oRaje8uFeW0N9juduQMc6ZDFKe64Ezyxhs+fLuQCjmOsR31rBX4Z5cjvV0xXw6RaYFe4hh+P2mMu2ISq6t7VMhtJmSFBRmIJ1A0B6RVMSJSDMjeKM8bhuCGWOR13GVEnXc02r1JIO/anVpSDOh0+dNrTAOs89DSRw2pMj9aaVJMc+9Oq3ke1Nn06kzFEhgs6DqdBUnh1r5TeYj1H8qAtWTcvj0mOfSKnUIjSNBVSA76kMpBVBBO1Ko3GroqcCQYSkxvSqAN85+9IqHWgBeAjXSvFXfKtNMGsNLlNLdHM0Gu7Pt3oddxRUSjlYQ/c9KBdd5daxce0oZbk0xKionVykn8qdbfNv4b38DW9xRLBPZKUrH1SfnQi1SDWBuXFYInC/LHli8N2HJ1nJlyxWnFNR7+X0MnUQcqpXz9dv4J7w7xJrB2OILt5vOhlptZTpJSA4SB7wKg+KUYHc3jNxgayWLlBU7b5ClLStNp2nXQaCNNIrJjC1vZsqlJStOVcKICh0PWqV4j8UDhNpu0tU+ZfP+httIkz7UXnj/zep/sSPSzv460r9/f7hHFXiI5aW1pZ3IRdm0lLLyzDiUn9wnmkcpEjrWv+J/FND9k43aqHmkEAtakdzyrXviTd31nYuferlzzVgqdWkwB2rW2F8QNYfhtx6hnXHlpOqj1M/Kh4csq1MepQwfDFFf4x49xVnFnX/vi1OhUaH8q1xjuPXeJOl+8eW6vWAdTVjx/9qt24cjMoyJqg3qHHXCSIAJJHOtagkjK5tvkGvry9ZhQ9KVjT1cvhQ7uI+XbgNrUZHKlcy84lK9IIhM7V6qxWi183LpOh2pbiSMgWxxW+s3g408WnU6EpJk1s7gzx/wCJeD3GQ3eOXLTevkvOKy9I3rVDrqmB0UNT3n/eo9VytZBB56mkyS4HJvsd7cAfbMwTFEM22P27uHvaAup9SB7net+YTxNh3EeHN3mHXKLm3cTmQtCgQRXyXF+tKyg6JREkmavHh541cSeHV42vDr4+QDCrV0lTahI3HL3FZpYldjlklpo+tlvhWE8GMN3vETQxHGHAFMYKFQGgdQp48tP3T8jrlisZ4q4i4+dUwUvPWzaQfuOHtK8tI0iQJJ2G8xyiudvDL7TeA8dtoYvnPuWKufi81chxR6E7n+9a7C4H8Q8GuFJw/CbL7jhzFqX1vulIKlApBJgmdDOYmfatUZJr4Vuvp+n/AJv6nOnFqSUnSfzv9fP57LsipeEV0hHF/wDh7ic9nils7bOtzCT6SqSPZJH/AJVUbi0csri5tHNHWHFtKPdJINTXBDy/87YK/ELXdjRPKTr+dC8SgninHCNvv78H/wDoqqZ0tLX6b/Nov07euL452/VJkUUHfT5zTJHpjX3p9ZiZntH6Uw532neuWdkYJ1OpiOVNOZlQAPmadVKdY+tOWFsX3wSNAaBUNw638hrMoakU9ePptrYqOij1p8JqDxa7850gbJ6UCEc+oKcUZ3M6Uq8kc1RSqWE3ELhQNZeeSDQWeIr3zNa37CKClOzzim1u/wBmmirkabK9alkocLk/0ptS5rCaU671WwpGUyTU1heFZ0B10AD/AFUFhtl97eAyKUOZ2AqZxB5DDbds1+ImClOmnftt9OtLkxsYgL10LRdzcvHLbtIhtI/ePYDetSYlgj2I47c4viIU24dGWVGVJTyJ6e2sfGtoYndBhaGm8qrxQ/ZMJ1PdR/SdK1D4ycc2fh7gbyHHivEnh6lZpWZoQTcqXcbKlG2aG8a8YRc36rFt0hKSc4B3Naut2reyJuHFZigekHYVG4xxA5jeJvXThUSpR56R1qt4/jbqm1NtqIEZZ616KGNQionnpyc5OTHuJ+IGr18W1okuvKMAJ0TWX+HWWH4Y5cXjgU8NImJPSq/gyCh9LivT1JVt1qTGHrx6+yFs+Qk+nLqD70JyjBblseKeSVIr1upFw846EAGcwKRqKksQv2LuwyArUUH8IEAmN+9X/B/DxLVmp9bJUsCQEjTLz+lVnEOG3wpQbtvJamQY1jrWHxos6EujnE11d2Zc2ylajAA5GgF2ZtUlRgmDy58xVvxfDTZvBSf+1qVbyaq96pbykBtJUpMqMiANaDp8CWnF0wVvMpKitA5SFe/8qS0pcXKdHEwoDaaOdaDikkAaCfjTTCUA5lJEoG3vNLaImOWWIKtFpW2stqgEEaGa7P8Asz+Mp4itEYViD3mXLICUqUZKxETXDLr6fNMaInSdKs3AXF9zwzjLF3YPKt30LGUgAg9j1FZpX2HpLvwfWfAcUGDYzY4klr7yLZwLDefJm06wYoN9xy4uH7h4gvPOKcUY3KjJ+pqg+DviI1x7wtb3OguAkJdRzSrmKv5AEGdKQ8ktOhjVijq1oYWJH4YkbzQykgkk6CinASCaHKTHf5UkeDODMoADepW0t/JZSIgnXehrFjzXs6tQDpUoU5UlR2FEqCYi/wDd2YB9au01Xl8zIJ6UbfXH3h1ap0GwoJzf9KgUhlQ6Uq9KyNgB8KVAJs9LgVrsK98wTFBoXEU4FzNbLF0PlelYlW/Kms5ilnnlQslDuajsPsPvKwpxQQjuYmgGgVrCQJJ2FT9jaosEfeLhxKQBMAzVWyyiFYnfM8P4eSkpQdSCrYf386pL/FyXrsZJuLtclLSdmxP4lHkOx6+9ai+0L433GFX6bDDkJQ5Oqln1QOQ6T860m/4nY5iFsLS3ecZbWoLLVsSkqV/9tT1O+snqafj6eU1q7AlmjB6e50dxv42YZwJY3SbIpu8XWD5r4UCEqjadefITz1rjbjbi/EuNMSdub64cfWtZ1MzvNFY7ijl04lhZlwCC2kyE+/WnMM4PduEhZQpWbUafKt2OEOnVvkTpydTLSuClut5EQEFRPOOdRznD7t0CtzMlJkyRW6cP8PPPU2taMsRm03qfa8OWC4pIRuOmmlJydfGPB0MP2Xq3kzn+w4SeubptttKig6Enc1uPhXw9baskZmpUdlRqCOtbIwHwzt2WkKUwlI6GrfhnDbablKUoJiuRn6uWXZHYw9LiwLYptjwQtWFrBSG0xBCdDHOqTj3CQdJQwyAkD8UV0m7gJXalr8IjWOdV++4NaQgkgpjXSseuSGQ0W2zjjjbhhLd00yloLIGZap007fOtS4vZuWt05CS2Fk5htoOVdiY7wIHMUuHwj07EkbxWqOKvDV+6uVOJtwhvUH0/KtmPq1FaWYs3QeK3JcnOlw9cId0BSkydt6jnXlJ/EYHMjnW6r7wuuFW6lpRJmNQaouJcDPsJXmbywYFPXUKRzp9DKHYo+Q3LqQTMqA3ipGyZS02YHqC43+v1pO4ebF0lY6jTlQ1u/mdIMiPhyptp7oxSi06Op/sp8emw4uRh7jxSzepAynbzB+XP6V2+khbaVjeK+V3htxCvBuKbK6QSC28laRPfWvp/wpjDOOYDaXbKpbebSsR3G1Zsi3sbB7UHrTBHShloK1QnlRqwAJ51nYW+dZWRMa/GlFx62t/KZCdJOtCYvcZEBtChJ3FSbqkstqWTtzqu3Sy64pZEzy5CigIDcgaAkUy7KknaNjRCxrMEkUMtMDp1ohGVGI2jpFKkoZzEd6VVCbASrvEfSnATI2plP4dacHzrTqRKHZiOtIGabHLb3rIbmPnQ1AoLtGvOXlzKB7RQ/GvEdpwxhLjmYuLCdAVTy9v0p5lsqSSFQdTAEmuaftJ8YP2DyLFt9fmOSCD0owi8klELeiOo034n8Xf5l4huX8vqzHKQTtVXbxW6t2Qllam1rGVWXTQ702qVLUtwepXzqd4L4bd4kxRtpsSkGSR+VdtuOKG/COdGEs09uWS3A/Bdzi6w6tKlBREq3zVu/B+Dy000nywAB0qx8KcHs4LhrSChIKEjWPnTl7jrNjKbcBakmCrlXnc2eWaXoemwwjhjSMbfhXIyUpbnNuTyqUwfhEeaFOpASDO1Vi78QX7IKSGi4roDWFt4u3jaBmsST0KufSs7jXJojKb2RsS5wjQIQB2orDcMTaiVaqiqlgviGMVy5mChR3B5VbmcRQ4EToaVtYZKaVMMXpNAvthUpI1786N8wEGhnTKpgAVWTFrYr13gzTvmSkEHTaq9f8IsuAy2ABtpV1ecSmdBFR7t4wFDUbdaW0jQpyRqrF+CGkpcS2hKI5AVrviTgZn7m4PLCjE6Cujbk2qpkp0FVDHMDtriXWXEhR1iaXvHdD1k1bM4l464OcsQuEEaTMT861W9a+W7BBBrtHj3hVu8ZeHlwo6SBXMnGHDa8Nv3VZYEmCBFdHBltUcjrMFfEip4a8bC7aWN0HNJ2r6B/ZP8QRxNwenD3lJNxaQAM2pSe3KDNfPi4BSQUnUnQg710p9i7GCzxY7al1QLrRypH4TtP6Vok20ctKju/KVqCRrNSjTAaaSgaRvQ+GW5KQ4d4070VdLDDSlc4gClFiKxR/MryxEJ3FRTon8tqKfVKiTqSZoR2RJ50Qgy1EAx7UI4Y6nlrRS9jvrQj/XfnNQlDC1nQwfhSph5QSBrB5acqVUsFM2MgSN5p0d96HQranM1OLUOzA0pxKtYppJ706nWJokHS6lppalKIEcudcYfaHdU7xipxRVkj0g8q7PKk+WRkzHbU1x79phpSeI0PKSACkgAaH+laMDqZTIrhRpsgv5EJElUADrXVfgv4cI4ewJq5uG5uXQFEkagdK0d4F8FK4w4p855Ga1tlBSuhPKuzWbVFtbpQlMQIgCqdbmbfho09Hj0x1vlkDiCXbhJaTLbQ0IAM1FKwBCh/wAsqEyARVsDSJmJp9thJHqSI6Vy02dT8qKHccHMONnMzGuh6VGnhBpokJ3JG9bT8lvIQQIqExVlpBnQe1F2Nhkt0VaxwFDBGVIOg12qds21trAO/WabbWmRBM9KkbRoOlJFKY6T8ySZdKmwVHSgr+9LaFFPLrpUkhghGomefSojF05UlIBBoNiIpN7lUxfiBxIKkST0qh42/iWIrCEPLbST+IGI+FXl1hC3lAie9ejDkGFBoRyMUq2blSNUXNviFqkg3D2QbamSNKgrnGses3lpt3H3GydCpBOvvW/W8BacbBUykxUbi3DbTg9CMvamaqXAtpNmnMM4kuL5RtsTBTm0SpQ2Pc1rzxU4RUbF54JKlIGhA0rc+P8ABpVmW3lbUNikRNQ91gzmL4E/Z3KZdSkhJjUiNKEZ6XaFZIXGmcU3bJadUmBIP+9b3+xbhqr7xEbM+lptain41p/i2xXhWMXdo4kpWhRAB5Vuf7FrqrLxLbAkpNurNHUqFdW042jzkk1JxPoxbshpltMfhEVGYg75jnVI1qQeuA3bJg6kRUM+qBPKlASBXyT3oNe5op06RPv1oRxUDeKgQZxUDXWgLpWh5c6LeXpvqO1Rykm4dyJmTqddqDZajBpldyCQnTpExSqwWVii3YAIEUqqQnELiNPankq16UGlcRG1ENn600gUkzryohEaUM3tPXnT6O5iiQISRlM6n2rkX7T6Ff5ibRJKSiR03rrptOYRpXNv2gMATjXE9jaspWq5uHENBUwkSqIA/X6U3G6kmTTqVE/9nDg3/L/BLFw63FzdkvLJHI7fSK244kkRTWDYW1hGG2toynKhptKAOkCpNpgHeufNucm33OklSSRTuIeJLXhu3cfulFKE6kxNa4uPtGYQ+95Ngxc3j8wG0pCSfnW6Mc4YtcZtFsXDSXWlDVKhM1pnHPACxsrpV3gr7mGXgOZKh6kzPQ1fGop3McnGSruVX/5QX1xfqsrThu5cc8zyYUoJ9UxGveqxiP2pXE46nDLjCnEXC3PLhp1KgFTEGCfeoDi37NHGGJXl0tjEULZecK1QUgSd9NO5jvTPBH2UsVssXtru+xdtNwysLShhOeDyroy+6NbL+THFdXCV7V8v/pv7gfi88SB1lTK2LlEEtq6HY/30rZmD2ykhIVvUNwR4c2vDjRdJXcXTgAW86dT/ACq5s2nlqBjntXKnFavh4N0sjkqfIQq2lqaq3EKlIbWAJPWrqhEtRHaqvj9ol1ShEjpVci2F43UjXSbn/iMpMDenLfi7C0XZt1XjReGhSlQ0pniHhu5etLkWZLS1oIB6TXJ/jRhOMYVhCE2+D3aXWlS9dMkkHnMg9v7mh0+KORtSlRpy5XCNxjqO3Le5t3WQW3EKB55poS7ebM+oR2r54P8Ajm5ZYJZ2eE4Zd4RirTLbT96vE33cy0/iWGjCRmPLWJGpq/8ADPjbxhguGsXd+8L9t0AhDkzr33rVk6WS/K7MmLqYye6aOtr21bfQcwChvUGvDG0rOROkH4VQOA/G1rjVaGXbJ20e29SpHzraFsoOQoRrXMktLpnQbUo2cjfaU4N/w7G0Yk2mQoajtOon+96uH2I8IUviu7v4lCG/LJiTM1b/ALSGCJvuGEOBAUr1DTfrVn+yT4b3PDPD67+7aLT1wZgncV0MUrhTOL1EVrs6OeczEnWI26UG+snpHenlq06UI8qT15b01mQGdVuIoJ9ehExRT64Eio26dg6a9BQLJA7qy6co1PKKlMOw8MISoglUbkUxhtiVL8xzUdDU2y3mI9OlVI3Wwx5SiJiaVHKSlvlSoi7EhhaJlJPQcqfS0QACk/LapBLJGtOttHmJpxW2BtIgQdqIQmdaLSjqn6VkUJSknLECaJZOz1Fraoa/4jEEWzpHpSlJWoe/StOcS4NZP+KuAIRcqvf2inleYj+FJIO55xU7cXqzd3Sy4SoLI1O1Qdrne8T8LeUZSm2cAB+H11rJDPrdUegy/Z6wR1J2zaxSAdqJw7BrzFrd562dtmkodSylL7uQuOKkhKZ0nTmRQa3IJ0rLDsUusLdcVbFC2ngA/bvoDjTwBkBST+e/Q1oxSxqfxo5WeGWWP8Jh19ZLwp5lp19q4DrQeStqcpElOkgSJSYPMQRvUXcMtvkmNTtT9y49iL710+ZeeMmNAOQAHIAAAe1O3Dzl6toqQhtLTKWEIRsAB+pJPxp0lhlbixGN9RBRU1fmQD2CMvAfs/SSUhUaEjcfCR86fsuHWLXZAGs6Cpt1zzrTD7VLXlt2+dS1Hda1HU/IJArB1eUGk5owg6iacE8k4tzVDS0JaRGg6U0lRUsARpWBWt9cAT1p9hnySCoa1lNQallSm57VXMYSUOK6e9WYPkNbaVXsVUHVKBEd6mRbEjyQzLSXZBAPUVFY1wYzeoWpCQCrfSQakEqVaXIzTkJ0qcYAdTIkiNKzx3Gu4u4mhMe8A+GMZeU7c4M0m4BnzrYeWSfbamcP8AuGrNYLeHKcI2S8pSh30mughhrdxeW7S1BlLriUFwj8MmJjnQ99hv8Aht/dW6zK7dxTRIGhgxNafCyOGpcCn1cIz0NbmpmvC2xs3ELtbFi2WOaEAe1SrWFOWqgggmB8q2Hils7hTq7Z9sJdSkEicwIIBBn2NSrvhivEri0ZscXs1XFwhK0tXMtqXKAsFsAKKkQT6oAlJ6UI9HknfoJn9oQjV9znjxUwkXmDso8vMfMgTrH9xW2eCmGrPhyyabSEANiYEcqpvGDSXLBn0kjzR/Wrlw8qMLYgz6QJGxo4k4txfYpnkp1JdyXcXB0+VCPuRvtFeuO99e9BvvTpPx6U9syDb70AyaHt7c3Tsmcg615BuV5QNKlLVgNgJToapyW4CGmoSABpRrKAjppWLaISB+9TwBBFWFsyW3MTI7UqRTIjelRpiTFrF341CSR1FEtY0oEAtg9warybxEDWffSnUXiVGJn41NRr0os7OMJP4mop7/FGlJgoIn2qut3AIGs08l8UbJSKPinmM8QPs6pQ6cyRPejbK0SjH7N4R5iM3yNTuJYOzd39tdA+tGpO86RVRtb55jjpu0eQQFzlkbjt8q5qi4T+Z63xfvOH1UdzYzrsKEk61m0ZoZw6iafYUDGgrQ+TjQ4C0EgnpTqVyAQaHSsETWSXMsj5UUFqx5S5G9Cvu7wT2rJxydtvemFHMN5qNgqjC6xZnBcNdu35DbSStRGpgVrTg/7SfCnHHELuD27r9pfIUQlNy3lDkH907fOrjid822hy0uUFTLgie1UbCvCzhLAsTcxLD7FCblw5sxJME0vUaYwhXxcm3U3n7IgHSKqHFfGODcLITcYxidth7SjCTcOhJUegB1Pwp8Yktq2ITGm09K1N4leE2HeJV+xc3146y+yfSptWgGmhBqSnYIY03ubZs8Tw7iTCk3Fk+3c26xKXUHSpPCifu6ZknvVG4eaw7g7A7fC7NZeKRlk/rV7whaTboVO4qsXbBOOnjgknGUuo1EUNeIW+t1x5xTjrhzKUo6k9aLK4Tpzod4wPbrTXOSWlMxvFGUtTRDYs+68Qt51TpSgNpnklIgChjxtjVvg5wlnEFM2GUoKG0pSopJJylYGaNTpMamn8RWMpGhFVx4epXOgs+SLbTL/dcMopOPBWuPL02eDeYhZbKVSSDr8Kd8MeNEY1ZC0W6HHmxEqEKPv1qM8Rki4wxLB3I/Wo3wmwY21/cPk6JEDpSVN6za+nh92lNrjg248vXqKBdczqgfiPKs3XZn5VnaMQc6vrWu7ODwP27BbQJ3POpFlqANKaabzAExpRzKRG2/Wri2zNtHURT0D4DlTafSYJ+Jp8I6VZIW2YAaUqcUkz2pVaihTXOAbLIhKsQvLVZHpX5hIPz0p638P3m4KcXu1IA0UMpH5VZru6beZKmm/vlsgw4wIztntTVjYMveq0u3G+XllWo9xXC8Sa7nZ0pojGuDb4JlvFnP8AzbBrNXC2Mtj0YmwQP42SP1qwDD7tKfTep0/iAFZWtsErV594bpYEltrRKfdVW8eaK6ERFhhOJIaWq8dYUEGUrbkfQ01c2dpcYhbXTraV3DR9CwNRNTjr6b1xdqwCokQpSPwo/nUS7hNyh30OtFpJBUrc77VojkUknZqx1GLT2H7gwsSfgKyZUOZiabul5XBPOsW1zsZp0nuUjsg9J9J6V6OVNpVA0r3PttFEaZqPUVgqADMdqRcjYUJcP5dPyqWUaBMSsGryCpRSe1Ds4HbtT+JVMYrj7GGoOdQU5OgqH/zO88M4cgcgNqpSZqx4MuRWuAjELJw3KksTljYmqviIu7V9TbqVJH0NWC64zWm2kBOYcyKhnOJEXist0kKB2JG1LkkalgywVtAts+hZAgBQ271sXh24Llk2CdhAqjN2DTxC2tUE9au+CpDNqhOgqsLTMuV2idz6CKEungAdRPWvC/CZkH2qOvbrcct6bJiIqwTE7oAHTQVAuLC1mdNZ1om/ufNUoST+lR+aFE84k0pcmhqkUbxDunnnm2WAVqzZdP761auCcKGD4SkqEPuCVk71AsISjF1v3UJQCSknUT/tVowvFmMRXkYWFZeU7UYU3ZTqcrWFYlx3Ju3b85cnapVpBO3KhbVuGwnkN6kG0AgDlWuPBwZBDaAIjn3ohqRPKmWU7DlRaUZY29qcKbPUjan0jTtXiGyomKebT12FWQtgl9eNWCEqeJSFGBCZpUU/bN3KQhxIKQZE60qsAAt7ZOJOqurZw2mJt+l1o7KI7dDWF4tIUPv+HqbdH/ca0mpX7g3iCk3NqSzcD8SNlJ7HtT/m3rKMr1sm4SOZ3rzbs7dldaZtnyCi1edM6JddJHyFS7OF3Nw2PvKk2tqn91Iyj4CiGcUeWMrFolKtttqxuCQpLmI3ASjcNgyT2ApFe+BljjQbUg29mPJtk/8AMeVzrJDKX0oSwklJ1Rzzf6jXrYXiJbCmPItv+1bDdzurt+dTK2xhlupxcKfUNB0rXixubFTlRRMWSba6LSvxJNNNOQKI4kbV94S6ZlYkmajkrOWdhXQew/HTRIpcERJmnEO+kSKASvXoDTrTm+lBMu1XAS5cZRroapXGXHlpw80StYK5gAdan7+4ISoVQuJOD2eICn7wCdfgajZpwxjquZTxxM5j9yp9KXXpMpSkED51K2mNYjbIUH7AFE6RvVmwWwteHm0tKZlKdAYqafusMu2iRkQqIg1ZJUeow9VhVR8O0a9Rjrt06oLsFlESMtQeMY8m2cIdZctkRuoafOtlh2yZWQEpAnfTWobiAYdcMqQ4y26CIIiTQkkasmfDL/giuBuLGb5Zty6kkD0ia2tZPZGkiJG81zSzws/Y8VtXWGZre2n1II0VW+8Hv1G0bCzJjelLY8x1WOKlcSfdvMs8qjL65lR/Om3HsyiZ7kzQF06BOp7zVWzLGKQLcvKKidx703mUph3LuRAimnHQsz/Yr1u6Fv5IK0IU46lIKzAM1E63Bk4GrDClv2ykvoCjuJprh3DjYY6+kjKl0SIPQ/yirQlny7pSSfrQly0LfEWXSInQEfX9Kwwn+KmYcr1RZYmUBKfzoxlPeP5UEysFPvzo9gGR0HWu7Hg5DYSw2c5J2oqJGwrBCARt9aNwyxVjF4WEPIt2W2y8/cu6IZbSJUs+wrRCDyOkZss1jVsHVcNWzKluLCUJGpJrO0vGb5hLtusONkxIPSqdxF40eG+C3isPcwi44jbQoBd6/frtcyueVtH7vMZjOutXnhvC+H+KcNfuuDLi6Q+0PPcwa9guZDEloj8QB5GT7EgF/gq6UvfvzMqzut4+/wC/k36CjNGlKvbdwOthQ1pUpxadMempK0woWzbrxBJt3x3j5daKuVPYfbKdduA4YhtsJ9SjVTc4nW28i1ftxdtCElxJhWcmQB7AEnpFO2d8zi7mdh+4byAlJc5AEifpXGWmtjsuMu5KotL1+Xrp77sg/ukx9KysMNbcfIt0fenp1cWPQmvbe0t0ILzxeuiJMKVANH3GIJaYYDB8tEeppCYBPSf1qQwKe4JZHEKQhvC0lQIfuVGCs7CmXlF0lazOlMh61uLi3QXlLuQCs2zYlQPfkOepMbdRUwjBUXTCvPcUgASQj8PtPP8ArXRhj0qkjM5ruUvFLf8AxG0ddSJCVHIRzAqsjM2SmY7CtnrwthjCPSSlQ2SRVCxqwNq+VJ/CrUGq5INbmzBPYCSv8QKo7Ckt3INNzQynsvam/NI0PqmsrOktzx1cqnUxTa3ELBET0ph9ZnLqdKKt7XOIEyR0oF3sgFxoKKpEjpFAv2TCydU+1WG4wR1xJUlWp5VB3OFvNrUDmT7VV7FoSvhkerDLdcjTrvTRwZhJMNA9JNZ3Fu60okanrXqL5QBS4NY/FVLH3PzGfuLYWlWUJ9hUsylLaBBgRFRjtzIBB0/Ksm7g5RJIjkDUTKtNkspYDXXvUVeXAIIBke1euXvoUAd9qi37oFRlXfShZEq3M1OBwxm2615fYWb5kOuOpt7W29anlbSNqaRf2ds25eXzoYtWklalASYAnQc6ofiv4mItcLVnaFnhbSiltgrAW+raTzH73KJAoSWpUjJknTN8KyXLNpdNkFLiAcw5yP51liltntwsICi3CxWvfC3jwcWcG2F9ohDiSgsOKzZFJJByqieXOtr2KEX1mhRBhxJHesLi1JmN7ICtFBxtJHSpW3SRHM/Ko2wbLKlNqOqDBqYZbPt3rv45aopnLns6Pby9bsrRbrq8gHM6VVPF/i1/AuDcI4bw4lF3jrCMUv3Rv5JJ8hsdoBUUnWSPasvEXBrjFbW0bt1KEuhJQDorp9arX2jL9qz8YMXZQtFtbttMssurgIbCWUDL8ydO9djpYaoy9++TkdTKskffN/5+xz7xs1a4RcMJecQp5/1MrSsBXmCDlM/xDTfeuhfBjix9uzwfGrR4C5tFJzZVyDGigY5Hcj/VXOPH2H3uP4T95QqzbZsXlFK3QJVqFZQoE77yNvqNh/Z84psbm1fwpuUqS4oo0/EmAdTtOqT8DVOoxVCOTHzF/TuCObW5Qn3X17HYXFtuxbcQuP2gy2l+y3fNJO4CxJ/9gT8aVN8R/wDI4Zzaq/wS2n/2pVs8NS3ZkWWUdl7vc1ljPC99dXjt5YPFh2TnUHBlI0B06aAfDtU9w/a4lhNqpu/KTdApQEpgkCNAY5xrUZwt4cYbj2Gi7Wm+Q0t3y0NquVg6c99p/KrU14M4GsF0Xt2QTOcXi1SeepNcafS46rg78eqyc1Z7c4mlllBAU6kx6URKpNFsW1xiuQobLCSfSnSU0VhnhZYWCwpN5dkaaFyfzq22OE2+Hoyt5lH+JapNXx41iTUQTnLK02qIRjBm7HN92UUOH0qccHqX1V2mR8u5o+6xNhmwWgKIUBlgj61LFKTuAajsUwK3xNBCitpX8TaoNNWwtxZXrzFUlKUZ0kdthUFiTrN+jygsTy96kMW4ASyypSMUvUAnksafSqZfcFvocOTiK9bI2lSD+lBw1bjodQ8aUaAbtJZcUhWhFDKeIToYJqz4jhqbq1QpDgceSIKh+8etVW4aLSlAjKR1rm5YODO7gyLIhMqK3CTuKm7JIEbzpNQLC8qpOoPQ1L2r4GxkaVnNE1aJts+k1g82lwkKSDPammrgaSfhWarhKjqaunZnpkZieFNONEpSEk8xVVxDDw1mESKul0+EpM8/pVexhaShUa96XJI0Y5SXJTnf2RI1HMHpXibpLYOYzr1py+UApRHWKgsQv/LJCTqDrSDWnbD7m/SCUhQA1560ELk3LiW0DOo6e1RDt2t1Whn6Vsbhrw7eXw65jF0FMuylbbRGuWRJPvRqkUyzUFuVDGW7qxdbZZsBcPLyoAugQ2CUnlzBCtprkPxPxnGcf4gecxd0qeZUUJbSAlCADsEjavo5xTg1upnKhGVSQ28ggdO9cTePXCdvhvG+Ism6t2FlwupQ6rKSF+r40/p3WRpnD6ibyQ2Nl/Znx7DTgycFJQu/ym4LChAKSZzA6yfVFdM4LcWvlNtNKUFAfgWIrg7wW4pb4b4+wA2yg8+Cq2eSkjI4gg/E8jtuK7q4bsnLoZ2HErWSFFJOiRSeox6Mu3fcmOerHv2Cr9kW2LJMQl5OYAGi0aaDlXvEbTjdpbuuBP7FYSSOh0/lWDagpIIrbh/LRiyLexXjRfNuBuHkEE//AGFaM+3TZqGNY8+0MpFw3mgToUJBroK2aNxfWLbYlTj7aQOZJUBWrvtQ8L/5x4jxxpp5TLKnVNKIH74AE+2YGu/gmsWOMn3v+jh5oeLllFen8M5X8M3y1g3/AOWZeuLNCfwBYHmDlodDp9dOtX3hm5ucV41t8RtVLP3ZXlG2M+YpB0OkkmPUemvtWveH7LiXC8GWpbYebtFrZyZP2ihJ121/OuhPss8GjiDjRjiHEEGwwzCWziNygHRtDQnXqCoDTpPSntx1b8CdMnDbk6R4xfTZcSs4WognDcOt7Qr5KKUyT/7Uq1Nb8W43xdj+LX7diLlp99b34iPLzGQieYApVxMnV5oTcYK0jpY+lhOOqTqzYHGWNrt8Kufun7GQUJCNIzaGPhNQHDPAmMu2ba27py3Q4kOeUHSmJ6id9qZxBS8XvbSxbkh1wTlMadf1raCLpOHsBIiUIgj2rovYre5F4Zh+JWbZUXnbi6CsqnFOEzHXqdh8Ks9hiDpRkuwlDpICSTGYnlQmGtrYaC1rQgQFLCjG9BXtw87fsKQBbgn0+YPVHNUct/pSXzsNi2tyQvsSvUPFq3bSBEhatz3oPHXMUxS1Sxh6/u60kKW+leWRGkdJ1+lPO2j1t+2LiXBGqiZPvWOEYghduorXBnn0AqLdEba2Kbd8F8RYksC6xR0spIKs1wowOoFBY74b4vxHjF1eB1LCXlelIdICUgAAbdAK2W88h20cyq0WQjTnOlE2ygCoSIGlG6AueTTuJ8NXvBOAJDj4U/52dKgsrIEd6iGsZt8fQRAZu07p5E9RV38VrnzGPLB/Dr9K0hdLUw7nQopMzIO1c/PLc7vRxuNlrUS0qI060Tb3eok5p/Oqg1xEoJAeHmR+9TreOIVqFQd4rC2jsKNl3S/B3p03Ry/ikiqUjiFbY1IV3mvV8UZRJkTpVbRPDZaLq9KgQVfOoW/uBkUB8feoW64nSJgk8/aoHEeJ1EqIOWOtBsusbDcXvkMpUCoZqqV9iAWsydZ2igsSx0LUsqWSTsJqCuMRU9mjSTOlVSGVpLxwebfEOJrG3uEhxC3IUk7HtXWd1Ypf4eUkAQWIge39K4g4fv3MOxRi6T+JpxKx7g13FwriLOOcMW77SsyHWtD2In9adCO7Rxurb1JlZv2kuWtmSNXWCnXqK5T+1Pg6EPWt2q1tHDc26QVupAWFIMGFexGldZvNFWGWuYEFh4oPtqK0r9oThZOM8JZlJzG3dUmeiVCapB1OMmY5cNHGPCbD+A8RWOKWls0X2HM6FL9SZA0kV3l4N8SO8R8E2eLgeS87mS7lgZVJMGRyGnfSuWPC7ArCxxK7cubEXybJ1q8+6qUAHghYKkT/AKhpXSHhlieE4JxbxDw7YBNvhZfFywlC5CAUhKwNdBmBPxrV1WNSiprlGfp8ltwNss3K8bsLxg5VrU2TKdiRt+lR2FvG4tml7EgAg1N4DhyEvJuG1egAp0OivhUPY2b68XucNtWVO3CrgoaaQNTOo+Gu/aqdLGc3pD1Eo41qZauD7ZF1xFbvukptcPSb19f8KUCR9Y+ta48QbkOuXN3dN/8AWKW76eSyZitnYt5WBWH+XbN1D761BzE7lvZSxs0D0T+fTUVQ/Efhi44i4eDFkpKbltQUnMYkc9a63WKsKx4+dn+3+nJ6VaszyZON/r/n82c+3uAG9xJTguFKZcMi3G/+31rpm04J/wAk+H1twr/yMVxfJd4vk3bbGrbG2nU98w1ChQHg74W2HDAd4oxqLprDyC2Ff91/91CfYwSfblMWNy7fxW+uMQul5rm4XnUenQDsBAHYCrYYSw49eV3J+0v7fyK5ZrPkUMf5f67v58L0v0PMOsLbCLVDFs0ltCREARSr0u+qlSLNi22KRw7YXmJ45nYeQ2tkRnUJAJ00+tW66wzEbVxKX7pLzjpAECIG8fSgOCbMWeGovHFZS84T8qtGJQcQbWTKW0ST0J2rc32MiXcjEYViFi+l9y6Q46oylShsf75V7cN4k7d53n0OFuBmGm+sVMXdsoWSHiZAg69KDYZUrDl3Cjl8xzMJ6TQVFnYzirt4h1bCXS1bpHmFSpIM6wB13rPD7XFrjDmwhy3Q0RsUmfensdaU/ZWzgMNlEEjmdhUlgrak4ahROkGqcKy3PJFpw/FG1stN3LSUlZIBBMEbk0Tbs4pboWpFw0AT6lKSTr1ouw/bvqczSltJA+J/pT1xcoYwxS5BKhAqOQYxvg1jx3cOPlWdzOr94jStVXwHqECOwraHEafOznfWtdYrblpUDYknXlXIzbs9P0iSVFfeyie1R7jywfSSPjUi+iQdgB0qOcQRPXrWM60Rhy6fbT6Vkc5NMqxO5iZJ+f8AKnVGRCgdOlCPNckaDtVR6BbnErlROp051F3Vw4slKlTPKakX0wmTOg2NRzwCkmddOtRAb8iPdSVrOYEjQzSZEqByknfanHQCj66VglZSQAZ71YQwhuEqEiJ0Pb4V0J4AeI7FpHD986G0uL/4ZazAzHdE++3xHSue0zpmBI7cqPYuiyQULIUIIjl8aumzBmx61R2VcIyffm9wHM4H1qm8fYSMUwHEWCkrzNZwBzIql+GvjIi4cOHY/c5VrbCG7xw6HoFn9T8a2lcoburcRC0rTE7ggiqNNnOlFxdM414Pt/ufG33ZYITcJXbmFfxAx9QKE4VxxXDXHaXLhRWyEKZUlw7gSInkZFWPjvD1cJ+IaXW0+W2h1DqQP4ZB/nVe47w023E1y6gFSPNzD2VqDXR2yY6Zz8PwZWdncKM4hj1vaDBWHXluISuU/gSCJBUdgPerLfY5acI3LuHYS4i6x65bi9xVAlLQGhaa79VfrGWg+HfHeK4p4dYNhrbzeH2KbZKV/dkhPmwCDmVvJjXkZ2ox5gW93Zu26CZV5YQCSYPQU/FPHhrHgWpv37/sy5IZMl5M70pe/b/gnbRtFs3uJ3JqWwPAX+KLhwhwWmGW+t1er0SgDUgTuY+XOn8N4NFraDFOKHzhWHD8Fr/+w+eSQncfnvsNaGx3ileOW7eH2VsnDMEZMt2iDquP3lnmecdTuTrW+EFD8TI7fv8Ad+2YZz11jgqXl3f+L6+XmZcSY4zjLtvZYeg2+B2Iy2zURnPNxXUnXfXXqTQAX6Y2FMAhCSBpWSVQOlY8mR5X6GzFiWNerPXFK6xSrBxYAGvypUkZQbZcBPNWFulWIuL8tKT5ZT6QYqNuMNurgpbbu3Lh5xwApj0wJEqPwOnQGsbLGsTi6abdfUlhJJKiAAOXfXX5djRFvhuNFoONksC3BVlCRqojUydzHymBAropvuJcV2J1XD9wMNIucQcWEp9QSNIHSpC3tAw3a2oaacQEEqLiZJAgfPWqTh2LYxi7Kgm6UbfzMragM2fKNVTGome1S3Dlxi18m5JeCnWz5SlSDl5gajfWTHbXaltvuMSXYtNyi1TbttPpQEqISlKRGsxp03+Fe4s6i2wx3IBqny0pG0nQCq3h9niGKunz7n0MnLnA13kx3/pR7rwuXRYNQ820QpxxwSAeQA50Gq5GRuXCMLPCloaWTdrQ2ZBS0AMw9/jTV5Ab8tP4RsOlSK05RkSIHQU2bLzE7SaXKTY6EVHcoOK2iiswmQTVPx3A1uMqUEmK3M/w/wCcPVp8KHf4XbdZUkpGo6Vmli1G2GbRujmXELZdu4UqEa7RUQ8Rn3IVzrcfHPAakIcdaR6hqAK0xiSXLRxTbgIIMEGsGSDg6Z3MGRZVcQZT2Qqk5gKa8+Vf1oK5cWc2XcnXrQpuCnfcb6xSaN/YKulSTrodyBUU8slZGp57066/nklQ1mNaGWsySTGlQU3QM45CiB6fbesQRm1OxrF4c+c8+tMqStR9IKhVhbRIC6ShI1isWrskkyJFBjDLt8ehtUGdBrSbwm4TulY5RHOrJiJIM+8BKpSYPXpV+4I8XMR4VSm1u81/h4OjS1etA/0n9DVEawW7WCpLSyd/w7GiW8HulzDatO21HZmeUU9mX7xQt7PxAYbxzB32nV2yEh63X6XgkqMEJ5xOp/OgEYLZY/ZXJuRF47bslpaViAtEpUCO8g/+Peqs3gWIyFNIWmOY+tDq8PcaTc/fMOvXrK43KT6m1b/12rRjkq0nMlgUZa7N+8I4Jc2/B7Nl52R5KVQtB3kyP77VZuDuOOJ+CC8hmysbgrV/1TzZU62mAIT6gIG+3zqueH7tyeGrMXwAu0JyuKRsSDuKsS3s0AnStuLEsT1w7ic2NZlpl2J29xS8xy7N7iFyu6uCNFLMADoBsB2FPNOemNgBVUdxNy3EIggdTTtvxNlR+0bBHODV565u5GaPTrGvhRaAuNAeW1eLUU7fGo21xRm6jI4J6HSi1KzRtrypNUUaaHAsf1pVimewPWlRKmWI48GlNtFnyWysFS4gLTvMd6kU8Ru40vyxbOuMESpoJJzdBpSpV0GkJT3olMOtrpd6m6Uym2aQjIhowInsNtqmbGyRaJXkASlZzEARrSpUlux9JHl9cptLRxQhOUcqg+EkrXhyrh0eu4cU5rvE6fSKVKqvgatkTqUpnaaeRCTNKlS2EzLo5mkpxMUqVAlFexxpt5CgQDWmuMuCbW+uFuJGVZE7c6VKs2dWjo9NJx3RqvHeE7vD1qKUSmY9KZqqvMKS9KkKJ70qVc5nosUnKNsFWCVQE/OmkocUsJ116daVKgWasl8K4VucS0S2QJ3Iq/YR4coaShSkAq60qVTkxZZtcFltOELdhIT5aR1p88MWpUkllMDttSpVakYnJscHDVo2DDadudZDBLZKgQ0kEUqVWiitszbwy3S4CGkz1ijUWDGUJKExFKlTEKkZ2CUsoUkekZjpTrjmVMFU6TtypUq6+LeKM5GXT8OEhXzplZBEo58h7UqVNLjTVyUqEKI6wfyqVtccuGgIckc8x/WlSoUnyUcU+STa4lyiHE5umWlSpVTShGiJ/9k=" alt="Thanadech Jutisongkhla" class="creator-card-img" />
+                    <div class="creator-card-info">
+                        <h4>👨‍💻 ผู้พัฒนาและสร้างเกมส์นี้ (Game Creator):</h4>
+                        <p>Thanadech Jutisongkhla ชั้น ม.1/2 เลขที่ 7</p>
+                    </div>
+                </div>
+
+                <div class="registration-card">
+                    <h3>📝 ลงทะเบียนผู้เล่นก่อนเริ่มผจญภัย</h3>
+                    
+                    <div class="form-group">
+                        <label for="input-student-name">ชื่อ - นามสกุล (เช่น ด.ช. ธนเดช จุติสงขลา) *</label>
+                        <input type="text" id="input-student-name" class="form-control" placeholder="" required />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-student-class">ชั้น (เช่น ม.1/2) *</label>
+                            <input type="text" id="input-student-class" class="form-control" placeholder="" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="input-student-no">เลขที่ (เช่น 7) *</label>
+                            <input type="number" id="input-student-no" class="form-control" placeholder="" min="1" max="60" required />
+                        </div>
+                    </div>
+
+                    <!-- Quizizz Style Character Avatar Selector -->
+                    <div class="avatar-selection-title">🎭 เลือกตัวละครประจำตัวของคุณ (Character Avatar):</div>
+                    <div id="avatar-grid" class="avatar-grid">
+                        <div class="avatar-card selected" data-avatar="🧙‍♂️" data-label="นักปราชญ์">
+                            <div class="avatar-icon">🧙‍♂️</div>
+                            <div class="avatar-label">นักปราชญ์</div>
+                        </div>
+                        <div class="avatar-card" data-avatar="⛵" data-label="พ่อค้าเรือสำเภา">
+                            <div class="avatar-icon">⛵</div>
+                            <div class="avatar-label">พ่อค้าเรือสำเภา</div>
+                        </div>
+                        <div class="avatar-card" data-avatar="👑" data-label="กษัตริย์">
+                            <div class="avatar-icon">👑</div>
+                            <div class="avatar-label">กษัตริย์</div>
+                        </div>
+                        <div class="avatar-card" data-avatar="⚔️" data-label="องครักษ์ผู้กล้า">
+                            <div class="avatar-icon">⚔️</div>
+                            <div class="avatar-label">องครักษ์ผู้กล้า</div>
+                        </div>
+                        <div class="avatar-card" data-avatar="🏹" data-label="นักสำรวจ">
+                            <div class="avatar-icon">🏹</div>
+                            <div class="avatar-label">นักสำรวจ</div>
+                        </div>
+                        <div class="avatar-card" data-avatar="🛕" data-label="พระภิกษุโบราณ">
+                            <div class="avatar-icon">🛕</div>
+                            <div class="avatar-label">พระภิกษุโบราณ</div>
+                        </div>
+                    </div>
+
+                    <div id="form-error" class="error-message">⚠️ กรุณากรอก ชื่อ-นามสกุล, ชั้น และเลขที่ ให้ครบถ้วนก่อนเริ่มเกม</div>
+
+                    <button id="btn-start-game" class="btn-start-game">🚀 เริ่มเข้าสู่การผจญภัย!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-footer">
+        <img src="data:image/jpeg;base64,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" alt="Thanadech" class="footer-creator-img" />
+        <span>🎮 บทเรียนประวัติศาสตร์ ม.1 | Created by Thanadech Jutisongkhla ชั้น ม.1/2 เลขที่ 7</span>
+    </div>
+
+    <script>
+        const stageIllustrations = {
+            'stage-1': `<svg class="svg-illustration" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="600" height="220" fill="url(#bg1)"/>
+                <defs>
+                    <linearGradient id="bg1" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#0284c7"/>
+                        <stop offset="0.6" stop-color="#38bdf8"/>
+                        <stop offset="1" stop-color="#fef08a"/>
+                    </linearGradient>
+                </defs>
+                <path d="M0 140 Q150 120 300 140 T600 140 V220 H0 Z" fill="#0369a1" opacity="0.7"/>
+                <path d="M0 165 Q150 155 300 170 T600 160 V220 H0 Z" fill="#075985"/>
+                <circle cx="510" cy="60" r="30" fill="#fef08a" opacity="0.9"/>
+                <g transform="translate(180, 55)">
+                    <path d="M20 90 L180 90 Q210 90 220 70 L200 100 Q150 120 40 100 Z" fill="#78350f"/>
+                    <path d="M30 90 L170 90 L160 100 L40 100 Z" fill="#451a03"/>
+                    <path d="M70 85 L70 15 Q110 30 110 85 Z" fill="#dc2626"/>
+                    <path d="M130 85 L130 30 Q165 42 165 85 Z" fill="#ea580c"/>
+                    <line x1="70" y1="90" x2="70" y2="10" stroke="#292524" stroke-width="4"/>
+                    <line x1="130" y1="90" x2="130" y2="25" stroke="#292524" stroke-width="3"/>
+                </g>
+                <g transform="translate(20, 135)">
+                    <path d="M20 60 Q15 20 40 20 Q65 20 60 60 Z" fill="#d97706"/>
+                    <ellipse cx="40" cy="22" rx="12" ry="5" fill="#92400e"/>
+                    <text x="40" y="48" font-family="Kanit" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">เครื่องเทศ</text>
+                    <path d="M70 65 Q65 30 90 30 Q115 30 110 65 Z" fill="#b45309"/>
+                    <ellipse cx="90" cy="32" rx="12" ry="5" fill="#78350f"/>
+                    <text x="90" y="53" font-family="Kanit" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">กำยาน</text>
+                </g>
+                <rect x="380" y="12" width="200" height="32" rx="16" fill="rgba(15, 23, 42, 0.6)"/>
+                <text x="480" y="33" font-family="Kanit" font-size="13" fill="#ffffff" text-anchor="middle">⛵ ด่านที่ 1: เมืองท่าและการค้า</text>
+            </svg>`,
+
+            'stage-2': `<svg class="svg-illustration" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="600" height="220" fill="url(#bg2)"/>
+                <defs>
+                    <linearGradient id="bg2" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#78350f"/>
+                        <stop offset="0.5" stop-color="#d97706"/>
+                        <stop offset="1" stop-color="#fef3c7"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="300" cy="110" r="90" fill="#fef08a" opacity="0.25"/>
+                <g transform="translate(180, 15)">
+                    <path d="M60 40 Q120 10 180 40 L190 70 L50 70 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                    <path d="M50 70 Q120 85 190 70" stroke="#f59e0b" stroke-width="4" fill="none"/>
+                    <path d="M110 65 C110 50 130 50 130 65 L135 85 L105 85 Z" fill="#b45309"/>
+                    <path d="M115 50 L120 40 L125 50 Z" fill="#fbbf24"/>
+                    <ellipse cx="120" cy="130" rx="70" ry="40" fill="#475569"/>
+                    <circle cx="60" cy="110" r="32" fill="#475569"/>
+                    <path d="M35 115 Q15 125 20 155 Q30 165 35 145 Z" fill="#475569"/>
+                    <path d="M45 125 Q20 140 10 130 Q25 125 42 118 Z" fill="#ffffff"/>
+                    <rect x="65" y="155" width="20" height="45" rx="6" fill="#334155"/>
+                    <rect x="100" y="155" width="20" height="45" rx="6" fill="#475569"/>
+                    <rect x="135" y="155" width="20" height="45" rx="6" fill="#334155"/>
+                </g>
+                <rect x="360" y="12" width="220" height="32" rx="16" fill="rgba(15, 23, 42, 0.6)"/>
+                <text x="470" y="33" font-family="Kanit" font-size="13" fill="#ffffff" text-anchor="middle">🐘 ด่านที่ 2: พระราชาและการปกครอง</text>
+            </svg>`,
+
+            'stage-3': `<svg class="svg-illustration" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="600" height="220" fill="url(#bg3)"/>
+                <defs>
+                    <linearGradient id="bg3" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#065f46"/>
+                        <stop offset="0.6" stop-color="#047857"/>
+                        <stop offset="1" stop-color="#a7f3d0"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="300" cy="90" r="80" fill="#fef08a" opacity="0.3"/>
+                <g transform="translate(190, 20)">
+                    <rect x="10" y="140" width="200" height="35" rx="4" fill="#78350f"/>
+                    <rect x="30" y="115" width="160" height="28" rx="4" fill="#92400e"/>
+                    <rect x="50" y="90" width="120" height="28" rx="4" fill="#b45309"/>
+                    <path d="M60 90 C60 30 160 30 160 90 Z" fill="#d97706"/>
+                    <polygon points="110,0 100,20 120,20" fill="#f59e0b"/>
+                </g>
+                <rect x="360" y="12" width="220" height="32" rx="16" fill="rgba(15, 23, 42, 0.6)"/>
+                <text x="470" y="33" font-family="Kanit" font-size="13" fill="#ffffff" text-anchor="middle">🛕 ด่านที่ 3: ศาสนาและอารยธรรม</text>
+            </svg>`,
+
+            'stage-4': `<svg class="svg-illustration" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="600" height="220" fill="url(#bg5)"/>
+                <defs>
+                    <linearGradient id="bg5" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#312e81"/>
+                        <stop offset="0.6" stop-color="#4338ca"/>
+                        <stop offset="1" stop-color="#c7d2fe"/>
+                    </linearGradient>
+                </defs>
+                <g transform="translate(60, 40)">
+                    <!-- Scroll / Map Document -->
+                    <rect x="0" y="10" width="140" height="120" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                    <line x1="20" y1="35" x2="120" y2="35" stroke="#b45309" stroke-width="3"/>
+                    <line x1="20" y1="55" x2="100" y2="55" stroke="#b45309" stroke-width="3"/>
+                    <line x1="20" y1="75" x2="110" y2="75" stroke="#b45309" stroke-width="3"/>
+                    <text x="70" y="105" font-family="Kanit" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">บันทึกจีน (หลางหยาซิว)</text>
+                </g>
+                <g transform="translate(300, 30)">
+                    <!-- Chinese Junk Ship -->
+                    <path d="M10 110 L190 110 Q210 110 220 90 L200 125 L30 125 Z" fill="#78350f"/>
+                    <path d="M60 105 L60 25 Q110 40 110 105 Z" fill="#dc2626"/>
+                    <path d="M130 105 L130 40 Q170 52 170 105 Z" fill="#ea580c"/>
+                </g>
+                <rect x="350" y="12" width="230" height="32" rx="16" fill="rgba(15, 23, 42, 0.6)"/>
+                <text x="465" y="33" font-family="Kanit" font-size="13" fill="#ffffff" text-anchor="middle">📜 ด่านที่ 4: บันทึกโบราณและการทูต</text>
+            </svg>`,
+
+            'stage-5': `<svg class="svg-illustration" viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="600" height="220" fill="url(#bg4)"/>
+                <defs>
+                    <linearGradient id="bg4" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#1e293b"/>
+                        <stop offset="0.6" stop-color="#475569"/>
+                        <stop offset="1" stop-color="#94a3b8"/>
+                    </linearGradient>
+                </defs>
+                <path d="M0 120 C150 110 250 160 600 120 V220 H0 Z" fill="#78350f" opacity="0.9"/>
+                <path d="M0 150 C200 140 350 190 600 150 V220 H0 Z" fill="#b45309"/>
+                <path d="M100 170 Q300 155 500 180" stroke="#38bdf8" stroke-width="5" stroke-dasharray="12 8" opacity="0.6"/>
+                <g transform="translate(80, 100)">
+                    <rect x="10" y="30" width="10" height="50" fill="#292524"/>
+                    <rect x="40" y="30" width="10" height="50" fill="#292524"/>
+                    <rect x="0" y="25" width="70" height="8" fill="#44403c"/>
+                </g>
+                <circle cx="480" cy="70" r="28" fill="#f87171" opacity="0.5"/>
+                <rect x="360" y="12" width="220" height="32" rx="16" fill="rgba(15, 23, 42, 0.6)"/>
+                <text x="470" y="33" font-family="Kanit" font-size="13" fill="#ffffff" text-anchor="middle">🌊 ด่านที่ 5: ธรรมชาติและการล่มสลาย</text>
+            </svg>`
+        };
+
+        // 50-Question Master Pool with explicit feedback
+        const masterQuestionPool = [
+            // Category 1: เมืองท่าและการค้า (Questions 1-10)
+            {
+                stageId: 'stage-1',
+                q: 'สินค้าจากป่าประเภทใดของลังกาสุกะที่เป็นที่ต้องการอย่างยิ่งของพ่อค้าต่างชาติ?',
+                options: [
+                    { text: 'เครื่องเทศ กำยาน และไม้หอม', isCorrect: true },
+                    { text: 'ผ้าไหมจีน และแผ่นทองคำ', isCorrect: false },
+                    { text: 'เครื่องแก้ว และเครื่องปั้นดินเผา', isCorrect: false },
+                    { text: 'แร่เหล็ก และอาวุธโลหะโบราณ', isCorrect: false },
+                    { text: 'งาช้างศึก และนอแรดทะเล', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะมีชื่อเสียงด้านสินค้าจากป่า โดยเฉพาะไม้หอม กำยาน และเครื่องเทศ ซึ่งเป็นที่ต้องการของจีนและอินเดียอย่างมาก',
+                    incorrect: 'ยังไม่ถูกต้อง! สินค้าขึ้นชื่อของลังกาสุกะคือผลผลิตจากป่า เช่น ไม้หอม กำยาน และเครื่องเทศ'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'พ่อค้าต่างชาติกลุ่มใดที่เดินทางเข้ามาทำการค้ากับลังกาสุกะอย่างคับคั่ง?',
+                options: [
+                    { text: 'พ่อค้าอินเดีย จีน และอาหรับ', isCorrect: true },
+                    { text: 'พ่อค้าโปรตุเกส ฮอลันดา และอังกฤษ', isCorrect: false },
+                    { text: 'พ่อค้าเปอร์เซีย กรีก และโรมัน', isCorrect: false },
+                    { text: 'พ่อค้าสเปน ฝรั่งเศส และญี่ปุ่น', isCorrect: false },
+                    { text: 'พ่อค้าเกาหลี ขอม และล้านนา', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะตั้งอยู่บนเส้นทางสายไหมทางทะเล จึงมีพ่อค้าจีน อินเดีย และอาหรับแวะพักค้าขาย',
+                    incorrect: 'ยังไม่ถูกต้อง! ในยุคโบราณ (พุทธศตวรรษที่ 7-21) พ่อค้าหลักคือชาวอินเดีย จีน และอาหรับ'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ที่ตั้งทางภูมิศาสตร์ของลังกาสุกะเอื้อต่อการเป็นเมืองท่าอย่างไร?',
+                options: [
+                    { text: 'ตั้งอยู่บริเวณคอไอดินคาบสมุทร เป็นจุดพักเรือระหว่างอินเดียกับจีน', isCorrect: true },
+                    { text: 'ตั้งอยู่บนเทือกเขาสูง เป็นป้อมปราการธรรมชาติระวังโจรสลัด', isCorrect: false },
+                    { text: 'ตั้งอยู่ติดทะเลทรายกว้างใหญ่ เป็นศูนย์กลางคาราวานอูฐ', isCorrect: false },
+                    { text: 'ตั้งอยู่กลางหมู่เกาะลึก เป็นจุดซ่อนตัวจากมรสุมฤดูร้อน', isCorrect: false },
+                    { text: 'ตั้งอยู่ปากแม่น้ำสายใหญ่ที่สุดในทวีปเอเชียตะวันออกเฉียงใต้', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะตั้งอยู่ทางทิศตะวันออกของคาบสมุทรมลายู เหมาะแก่การข้ามคอไอดินแลกเปลี่ยนสินค้า',
+                    incorrect: 'ยังไม่ถูกต้อง! จุดเด่นคือตำแหน่งที่ตั้งคาบสมุทรที่เป็นทางผ่านเรือสินค้าระหว่างตะวันออกกับตะวันตก'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ในการแลกเปลี่ยนสินค้า นอกจากการแลกสิ่งของ ลังกาสุกะใช้อะไรเป็นสื่อกลาง?',
+                options: [
+                    { text: 'เหรียญกษาปณ์และเงินเหรียญโบราณ', isCorrect: true },
+                    { text: 'ตั๋วแลกเงินกระดาษพิมพ์ลายทอง', isCorrect: false },
+                    { text: 'เปลือกหอยเบี้ยชนิดพิเศษจากเมดิเตอร์เรเนียน', isCorrect: false },
+                    { text: 'แท่งทองคำบริสุทธิ์ตอกตราพระราชา', isCorrect: false },
+                    { text: 'ลูกแก้วหินสีนำเข้าจากเปอร์เซีย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! มีการพบเหรียญกษาปณ์และเงินโบราณในบริเวณโบราณสถานยะรัง แสดงถึงระบบการค้าที่รุ่งเรือง',
+                    incorrect: 'ยังไม่ถูกต้อง! มีการใช้เหรียญโบราณและเงินกษาปณ์เป็นสื่อกลางในการแลกเปลี่ยน'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ปัจจุบัน พื้นที่ที่เป็นศูนย์กลางของอาณาจักรลังกาสุกะตั้งอยู่ในจังหวัดใดของไทย?',
+                options: [
+                    { text: 'จังหวัดปัตตานี (บริเวณอำเภอยะรัง)', isCorrect: true },
+                    { text: 'จังหวัดเชียงใหม่ (บริเวณอำเภอแม่ริม)', isCorrect: false },
+                    { text: 'จังหวัดกาญจนบุรี (บริเวณอำเภอไทรโยค)', isCorrect: false },
+                    { text: 'จังหวัดนครศรีธรรมราช (บริเวณอำเภอเมือง)', isCorrect: false },
+                    { text: 'จังหวัดสุราษฎร์ธานี (บริเวณอำเภอไชยา)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! โบราณสถานยะรัง ในจังหวัดปัตตานี คือร่องรอยศูนย์กลางของอาณาจักรลังกาสุกะในอดีต',
+                    incorrect: 'ยังไม่ถูกต้อง! ศูนย์กลางลังกาสุกะตั้งอยู่ในจังหวัดปัตตานี (บริเวณอำเภอยะรัง)'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ชาติต่างชาติที่เดินทางเข้ามาลังกาสุกะนิยมใช้สิ่งใดบรรทุกสินค้าบนเส้นทางสายไหมทางทะเล?',
+                options: [
+                    { text: 'เรือสำเภาโบราณขนาดใหญ่', isCorrect: true },
+                    { text: 'รถไฟหัวลูกปืนความเร็วสูง', isCorrect: false },
+                    { text: 'เครื่องบินลำเลียงขนาดใหญ่', isCorrect: false },
+                    { text: 'ขบวนรถยนต์บรรทุกแปดล้อ', isCorrect: false },
+                    { text: 'เรือดำน้ำพาณิชย์พลังงานนิวเคลียร์', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พ่อค้าจีน อินเดีย และอาหรับ เดินทางด้วยเรือสำเภาโบราณขนาดใหญ่สัญจรตามลมมรสุมทางทะเล',
+                    incorrect: 'ยังไม่ถูกต้อง! ในยุคโบราณพาหนะหลักในการค้าทางทะเลคือเรือสำเภาโบราณ'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ผลไม้หรือพืชเศรษฐกิจพื้นเมืองใดที่พ่อค้าชาวจีนบันทึกว่าพบมากในลังกาสุกะ?',
+                options: [
+                    { text: 'กล้วย อ้อย มะพร้าว และหมากพลู', isCorrect: true },
+                    { text: 'แอปเปิล สตรอเบอร์รี่ และเชอร์รี่', isCorrect: false },
+                    { text: 'องุ่น อินทผาลัม และซูคินี', isCorrect: false },
+                    { text: 'กีวี อะโวคาโด และบลูเบอร์รี่', isCorrect: false },
+                    { text: 'ลูกพีช พลับ และมะกอกออลิฟ', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บันทึกจีนโบราณระบุว่าลังกาสุกะอุดมสมบูรณ์ไปด้วยกล้วย อ้อย มะพร้าว และหมากพลู',
+                    incorrect: 'ยังไม่ถูกต้อง! พืชพื้นเมืองสำคัญตามบันทึกจีนคือกล้วย อ้อย มะพร้าว และหมากพลู'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ลังกาสุกะตั้งอยู่บนเส้นทางการค้าทางทะเลที่เชื่อมต่อระหว่างมหาสมุทรใดกับมหาสมุทรใด?',
+                options: [
+                    { text: 'มหาสมุทรอินเดียกับมหาสมุทรแปซิฟิก', isCorrect: true },
+                    { text: 'มหาสมุทรอาร์กติกกับมหาสมุทรแอตแลนติก', isCorrect: false },
+                    { text: 'มหาสมุทรแอนตาร์กติกกับทะเลเมดิเตอร์เรเนียน', isCorrect: false },
+                    { text: 'ทะเลดำกับทะเลแคสเปียน', isCorrect: false },
+                    { text: 'ทะเลแดงกับทะเลบอลติก', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะเป็นศูนย์กลางเชื่อมทางทะเลระหว่างมหาสมุทรอินเดียกับมหาสมุทรแปซิฟิก',
+                    incorrect: 'ยังไม่ถูกต้อง! เส้นทางสายไหมทางทะเลเชื่อมระหว่างมหาสมุทรอินเดียกับมหาสมุทรแปซิฟิก'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'ท่าเรือโบราณของลังกาสุกะมีลักษณะทางธรรมชาติอย่างไรที่เหมาะแก่การจอดเรือสำเภา?',
+                options: [
+                    { text: 'มีแหลมบังลมและคูคลองลึกปลอดภัยจากมรสุม', isCorrect: true },
+                    { text: 'มีภูเขาไฟล้อมรอบแปดทิศ', isCorrect: false },
+                    { text: 'มีน้ำแข็งปกคลุมตลอดปี', isCorrect: false },
+                    { text: 'มีหน้าผาสูงชันไม่มีหาดทราย', isCorrect: false },
+                    { text: 'มีคลื่นสึนามิพัดเข้าทุกวัน', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ชายฝั่งโบราณยะรังมีแนวแหลมกำบังลมมรสุมและคลองลึกที่ปลอดภัยสำหรับการเทียบเรือ',
+                    incorrect: 'ยังไม่ถูกต้อง! ลักษณะเด่นคือมีแหลมบังลมและคูคลองลึกที่เหมาะแก่การจอดเรือ'
+                }
+            },
+            {
+                stageId: 'stage-1',
+                q: 'สิ่งใดเป็นปัจจัยสำคัญที่ทำให้พ่อค้าชาวอินเดียนิยมมาตั้งถิ่นฐานชั่วคราวในลังกาสุกะ?',
+                options: [
+                    { text: 'การรอจังหวะลมมรสุมเพื่อเดินทางค้าขายต่อ', isCorrect: true },
+                    { text: 'ต้องการขุดหาสมบัติทองคำใต้ทะเล', isCorrect: false },
+                    { text: 'หลบหนีภัยสงครามจากยุโรป', isCorrect: false },
+                    { text: 'เดินทางมาแข่งกีฬาโบราณ', isCorrect: false },
+                    { text: 'ตั้งใจมาสร้างยานพาหนะทางอากาศ', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พ่อค้าโบราณต้องพึ่งพาการพัดของลมมรสุม จึงต้องจอดเรือแวะพักในลังกาสุกะหลายเดือน',
+                    incorrect: 'ยังไม่ถูกต้อง! พ่อค้าต้องตั้งถิ่นฐานชั่วคราวเพื่อรอจังหวะการพัดของลมมรสุมประจำฤดู'
+                }
+            },
+
+            // Category 2: พระราชาและการปกครอง (Questions 11-20)
+            {
+                stageId: 'stage-2',
+                q: 'ตามบันทึกโบราณของจีน กษัตริย์แห่งลังกาสุกะจะประทับบนอะไรเมื่อออกเสด็จ?',
+                options: [
+                    { text: 'ประทับบนกูบช้าง มีหลังคาผ้าสีขาวกั้น', isCorrect: true },
+                    { text: 'ทรงม้าศึกเกราะทองคำ นำหน้ากองทัพ', isCorrect: false },
+                    { text: 'ประทับบนเสลี่ยงทองคำ ไร้หลังคาบดบัง', isCorrect: false },
+                    { text: 'ประทับบนรถม้าสไตล์โรมัน ประดับด้วยเพชร', isCorrect: false },
+                    { text: 'ประทับบนเรือพระที่นั่งมังกรทอง', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บันทึกจีนระบุว่ากษัตริย์ลังกาสุกะประทับบนกูบช้าง กั้นด้วยหลังคาผ้าสีขาวอย่างสมเกียรติ',
+                    incorrect: 'ยังไม่ถูกต้อง! บันทึกจีนบรรยายไว้ชัดเจนว่ากษัตริย์ประทับบนกูบช้าง'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'ขบวนเสด็จของกษัตริย์ลังกาสุกะมีลักษณะเด่นอย่างไรตามบันทึกของชาวจีน?',
+                options: [
+                    { text: 'มีทหารถือธงและองครักษ์ท่าทางดุดันล้อมรอบ', isCorrect: true },
+                    { text: 'เดินทางเพียงลำพังโดยไม่มีทหารคุ้มกัน', isCorrect: false },
+                    { text: 'มีขบวนนางรำสวมชุดทองคำนำหน้าขบวน', isCorrect: false },
+                    { text: 'มีนักดนตรีดีดพิณอินเดียล้อมรอบเสลี่ยง', isCorrect: false },
+                    { text: 'มีกองทัพม้าศึกเกราะเหล็กตามหลังพันนาย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บันทึกระบุว่ามีองครักษ์และทหารถือธงล้อมรอบขบวนอย่างเกรียงไกร',
+                    incorrect: 'ยังไม่ถูกต้อง! ขบวนเสด็จมีทหารถือธงและองครักษ์คุ้มกันอย่างรัดกุม'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'การปกครองของลังกาสุกะได้รับแนวคิดเกี่ยวกับสถาบันกษัตริย์มาจากอารยธรรมใด?',
+                options: [
+                    { text: 'อารยธรรมอินเดีย (แนวคิดสมมติเทพ)', isCorrect: true },
+                    { text: 'อารยธรรมอียิปต์ (แนวคิดฟาโรห์)', isCorrect: false },
+                    { text: 'อารยธรรมจีน (แนวคิดโอรสแห่งสวรรค์)', isCorrect: false },
+                    { text: 'อารยธรรมกรีก (แนวคิดประชาธิปไตย)', isCorrect: false },
+                    { text: 'อารยธรรมเมโสโปเตเมีย (แนวคิดกษัตริย์นักรบ)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะได้รับอิทธิพลจากอินเดีย ทั้งแนวคิดการปกครองและระบบราชาธิปไตย',
+                    incorrect: 'ยังไม่ถูกต้อง! อินเดียเป็นอารยธรรมหลักที่ส่งอิทธิพลต่อการปกครองของลังกาสุกะ'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'พระราชวังและเมืองหลวงโบราณของลังกาสุกะมีลักษณะทางคูเมืองอย่างไร?',
+                options: [
+                    { text: 'มีค่ายคูประตูเมืองและกำแพงดิน/อิฐล้อมรอบ', isCorrect: true },
+                    { text: 'มีคูน้ำธรรมชาติกว้างขวางไร้กำแพงอิฐ', isCorrect: false },
+                    { text: 'มีกำแพงหินศิลาแลงสูงสามชั้นล้อมรอบ', isCorrect: false },
+                    { text: 'มีกำแพงไม้ไผ่สานหนาทึบรอบตัวเมือง', isCorrect: false },
+                    { text: 'มีกำแพงแก้วคริสตัลล้อมรอบพระราชวัง', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! การขุดค้นที่ยะรังพบร่องรอยคูเมือง คลองโบราณ และค่ายคูประตูเมืองอย่างชัดเจน',
+                    incorrect: 'ยังไม่ถูกต้อง! เมืองโบราณยะรังมีคูเมืองและค่ายคูประตูเมืองล้อมรอบ'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'บทบาทสำคัญของกษัตริย์ลังกาสุกะนอกเหนือจากการป้องกันเมืองคืออะไร?',
+                options: [
+                    { text: 'ส่งเสริมการค้าและเป็นองค์อุปถัมภ์ศาสนา', isCorrect: true },
+                    { text: 'ผูกขาดสินค้าป่าไว้ใช้ในพระราชวังเท่านั้น', isCorrect: false },
+                    { text: 'ห้ามพ่อค้าต่างชาติเดินทางเข้ามาในเมือง', isCorrect: false },
+                    { text: 'สั่งย้ายเมืองหลวงใหม่ทุกๆ รัชกาล', isCorrect: false },
+                    { text: 'สั่งเกณฑ์ทหารสร้างสิ่งก่อสร้างขนาดใหญ่', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! กษัตริย์ทรงทำหน้าที่ส่งเสริมการค้าและทำนุบำรุงศาสนสถาน',
+                    incorrect: 'ยังไม่ถูกต้อง! กษัตริย์มีบทบาทสำคัญในการส่งเสริมการค้าต่างประเทศและทำนุบำรุงศาสนา'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'สถาปัตยกรรมคูเมืองและกำแพงดินเมืองโบราณยะรังสร้างขึ้นเพื่อประโยชน์หลักใด?',
+                options: [
+                    { text: 'ป้องกันการรุกรานและจัดการระบบชลประทาน', isCorrect: true },
+                    { text: 'สะสมหิมะไว้ใช้อุปโภคบริโภค', isCorrect: false },
+                    { text: 'ปลูกพืชน้ำเศรษฐกิจส่งออกจีน', isCorrect: false },
+                    { text: 'กั้นไม่ให้ประชาชนเดินทางออกนอกเมือง', isCorrect: false },
+                    { text: 'เป็นสนามแข่งเรือขนาดยักษ์', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! คูเมืองและกำแพงดินทำหน้าที่ทั้งเป็นปราการป้องกันเมืองและช่วยกักเก็บกักตุนน้ำไว้ใช้',
+                    incorrect: 'ยังไม่ถูกต้อง! คูเมืองทำหน้าที่ป้องกันภัยสงครามและช่วยจัดการระบบระบายน้ำชลประทาน'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'เครื่องแต่งกายของกษัตริย์ลังกาสุกะตามบันทึกจีนทรงนุ่งห่มสิ่งใด?',
+                options: [
+                    { text: 'ทรงนุ่งผ้าฝ้ายทออย่างดีและคลุมไหล่ด้วยผ้าดิ้นทอง', isCorrect: true },
+                    { text: 'ทรงหนังสัตว์หนาเพื่อกันหิมะ', isCorrect: false },
+                    { text: 'ทรงชุดเกราะเหล็กตลอดเวลา', isCorrect: false },
+                    { text: 'ทรงชุดผ้ายีนส์สมัยใหม่', isCorrect: false },
+                    { text: 'ทรงชุดเปลือกไม้สานแบบชนเผ่า', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บันทึกจีนระบุว่ากษัตริย์นุ่งผ้าฝ้ายคุณภาพดี คลุมไหล่ด้วยผ้าดิ้นทองสวยงาม',
+                    incorrect: 'ยังไม่ถูกต้อง! ตามบันทึกจีน กษัตริย์ทรงนุ่งผ้าฝ้ายทออย่างดีและคลุมไหล่ด้วยผ้าดิ้นทอง'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'ข้าราชการและขุนนางของลังกาสุกะในอดีตมีหน้าที่สำคัญในเรื่องใด?',
+                options: [
+                    { text: 'จัดเก็บภาษีการค้าและดูแลความสงบเรียบร้อยในเมือง', isCorrect: true },
+                    { text: 'เดินทางไปสำรวจทวีปอเมริกา', isCorrect: false },
+                    { text: 'ประดิษฐ์เครื่องพิมพ์หนังสือโบราณ', isCorrect: false },
+                    { text: 'สร้างยานพาหนะเครื่องยนต์', isCorrect: false },
+                    { text: 'ออกล่าสัตว์ป่าส่งออกยุโรป', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ขุนนางมีหน้าที่จัดเก็บภาษีอากรเรือสินค้า คุมคลังสินค้า และดูแลความสงบ',
+                    incorrect: 'ยังไม่ถูกต้อง! หน้าที่หลักของขุนนางคือการเก็บภาษีการค้าและบริหารเมือง'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'โครงสร้างสังคมของลังกาสุกะแบ่งออกเป็นกลุ่มคนหลักๆ คือกลุ่มใดบ้าง?',
+                options: [
+                    { text: 'กษัตริย์ ขุนนาง พ่อค้า ประชาชน และนักปราชญ์', isCorrect: true },
+                    { text: 'ซามูไร โชกุน และนินจา', isCorrect: false },
+                    { text: 'ขุนนางเกราะเหล็กและทาสผิวขาว', isCorrect: false },
+                    { text: 'อัศวินยุโรปและนักสู้แกลดิเอเตอร์', isCorrect: false },
+                    { text: 'ชนเผ่าเร่ร่อนในทะเลทราย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! โครงสร้างสังคมประกอบด้วยชนชั้นปกครอง (กษัตริย์ ขุนนาง) พ่อค้า ประชาชน และนักปราชญ์ทางศาสนา',
+                    incorrect: 'ยังไม่ถูกต้อง! สังคมลังกาสุกะแบ่งเป็น กษัตริย์ ขุนนาง พ่อค้า ประชาชน และนักปราชญ์'
+                }
+            },
+            {
+                stageId: 'stage-2',
+                q: 'การสืบทอดราชสมบัติของกษัตริย์ลังกาสุกะนิยมสืบทอดในลักษณะใด?',
+                options: [
+                    { text: 'สืบทอดทางสายเลือดจากบิดาสู่บุตรชายหรือผู้สืบเชื้อสาย', isCorrect: true },
+                    { text: 'เลือกตั้งจากประชาชนทุกคนในเมือง', isCorrect: false },
+                    { text: 'สุ่มจับฉลากจากชาวต่างชาติที่มาค้าขาย', isCorrect: false },
+                    { text: 'แข่งประลองยุทธ์คัดเลือกผู้ชนะเลิศ', isCorrect: false },
+                    { text: 'แต่งตั้งโดยจักรพรรดิจีนโดยตรง', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ระบบการปกครองสืบทอดสายเลือดตามราชตระกูลกษัตริย์โบราณ',
+                    incorrect: 'ยังไม่ถูกต้อง! การสืบทอดราชสมบัติใช้วิธีสืบทอดทางสายเลือดสืบต่อกันมา'
+                }
+            },
+
+            // Category 3: ศาสนาและอารยธรรม (Questions 21-30)
+            {
+                stageId: 'stage-3',
+                q: 'ในยุคแรกเริ่ม อาณาจักรลังกาสุกะได้รับอิทธิพลทางศาสนาใดเป็นหลักจากอินเดีย?',
+                options: [
+                    { text: 'ศาสนาพราหมณ์-ฮินดู และพระพุทธศาสนา', isCorrect: true },
+                    { text: 'ศาสนาคริสต์ และศาสนาโซโรอัสเตอร์', isCorrect: false },
+                    { text: 'ศาสนาอิสลาม และศาสนาเชน', isCorrect: false },
+                    { text: 'ศาสนาเต๋า และศาสนาขงจื๊อ', isCorrect: false },
+                    { text: 'ศาสนาชินโต และศาสนาบาไฮ', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ยุคแรกลังกาสุกะรับนับถือทั้งพราหมณ์-ฮินดูและพุทธศาสนาจากอินเดียอย่างลึกซึ้ง',
+                    incorrect: 'ยังไม่ถูกต้อง! ในยุคแรกเริ่ม พราหมณ์-ฮินดูและพระพุทธศาสนาเป็นศาสนาหลัก'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'นิกายของพระพุทธศาสนาที่เคยเจริญรุ่งเรืองอย่างมากในลังกาสุกะคือพุทธนิกายใด?',
+                options: [
+                    { text: 'พระพุทธศาสนานิกายมหายาน', isCorrect: true },
+                    { text: 'พระพุทธศาสนานิกายเถรวาท', isCorrect: false },
+                    { text: 'พระพุทธศาสนานิกายเซน', isCorrect: false },
+                    { text: 'พระพุทธศาสนานิกายวัชรยานแบบทิเบต', isCorrect: false },
+                    { text: 'พระพุทธศาสนานิกายอนัมนิกาย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พระพุทธศาสนามหายานรุ่งเรืองมากในคาบสมุทรมลายูรวมถึงลังกาสุกะและศรีวิชัย',
+                    incorrect: 'ยังไม่ถูกต้อง! นิกายมหายานเป็นนิกายที่รุ่งเรืองอย่างมากในลังกาสุกะ'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'หลักฐานโบราณวัตถุทางศาสนาที่ขุดพบ ณ โบราณสถานยะรัง คืออะไร?',
+                options: [
+                    { text: 'สถูปโบราณ พระพิมพ์ดินเผา และรูปเคารพ', isCorrect: true },
+                    { text: 'ศิลาจารึกภาษาโรมัน และเหรียญทองคำยูโร', isCorrect: false },
+                    { text: 'มัมมี่โบราณ และรูปสลักสฟิงซ์หิน', isCorrect: false },
+                    { text: 'ปราสาทหินขนาดใหญ่แบบศิลปะขอม', isCorrect: false },
+                    { text: 'ดาบซามูไรโบราณ และกริชมลายู', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พบฐานสถูปโบราณ พระพิมพ์ดินเผาศิลปะทวารวดี-ศรีวิชัย และรูปเคารพจำนวนมาก',
+                    incorrect: 'ยังไม่ถูกต้อง! โบราณวัตถุสำคัญคือสถูปโบราณ พระพิมพ์ดินเผา และรูปเคารพทางศาสนา'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'ในยุคต่อมา (ราวพุทธศตวรรษที่ 20-21) ลังกาสุกะได้เปลี่ยนผ่านมารับนับถือศาสนาใด?',
+                options: [
+                    { text: 'ศาสนาอิสลาม', isCorrect: true },
+                    { text: 'ศาสนาคริสต์', isCorrect: false },
+                    { text: 'ศาสนาพราหมณ์', isCorrect: false },
+                    { text: 'ศาสนาเชน', isCorrect: false },
+                    { text: 'ศาสนาซิกข์', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ในยุคหลัง พ่อค้าชาวอาหรับและมลายูนัยน์ตาเปลี่ยนมานับถือศาสนาอิสลาม',
+                    incorrect: 'ยังไม่ถูกต้อง! ยุคหลังลังกาสุกะได้เปลี่ยนผ่านมารับนับถือศาสนาอิสลาม'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'ภาษาและอักขระโบราณใดที่ถูกนำมาใช้ในลังกาสุกะผ่านทางการค้าและศาสนา?',
+                options: [
+                    { text: 'ภาษาสันสกฤต อักษรปัลลวะ และอักษรโบราณ', isCorrect: true },
+                    { text: 'ภาษาอาระเบิก อักษรละติน และอักษรรูน', isCorrect: false },
+                    { text: 'ภาษาจีนอักษรขวัญ และอักษรเฮียโรกลิฟิก', isCorrect: false },
+                    { text: 'ภาษาบาลี อักษรขอมโบราณ และอักษรไทย', isCorrect: false },
+                    { text: 'ภาษาเปอร์เซีย อักษรคูฟิก และอักษรกรีก', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! อักษรปัลลวะและภาษาสันสกฤตถูกนำมาใช้ในการบันทึกจารึกโบราณ',
+                    incorrect: 'ยังไม่ถูกต้อง! ภาษาสันสกฤตและอักษรปัลลวะเป็นภาษา/อักษรหลักจากอินเดีย'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'โบราณวัตถุประเภท "พระพิมพ์ดินเผา" ที่พบในลังกาสุกะสะท้อนถึงความเชื่อเรื่องใด?',
+                options: [
+                    { text: 'การสืบทอดและทำบุญในพระพุทธศาสนา', isCorrect: true },
+                    { text: 'การบูชาเทพเจ้าในอารยธรรมมายา', isCorrect: false },
+                    { text: 'การทำนายโชคชะตาทางดาราศาสตร์', isCorrect: false },
+                    { text: 'การประดิษฐ์แม่พิมพ์สำหรับพิมพ์หนังสือ', isCorrect: false },
+                    { text: 'การส่งเครื่องบรรณาการไปยังชาติตะวันตก', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พระพิมพ์ดินเผาเป็นโบราณวัตถุสำคัญทางพุทธศาสนาที่พุทธศาสนิกชนสร้างขึ้นเพื่อสร้างกุศล',
+                    incorrect: 'ยังไม่ถูกต้อง! พระพิมพ์ดินเผาสะท้อนถึงความศรัทธาและการทำบุญในพระพุทธศาสนา'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'เทพเจ้าองค์ใดในศาสนาพราหมณ์-ฮินดูที่มีการค้นพบศิวลึงค์และฐานโยนิในเขตยะรัง?',
+                options: [
+                    { text: 'พระศิวะ (องค์เทพสูงสุดในไศวนิกาย)', isCorrect: true },
+                    { text: 'พระอพอลโล เทพแห่งดวงอาทิตย์กรีก', isCorrect: false },
+                    { text: 'เทพเจ้าซุส เทพแห่งสายฟ้า', isCorrect: false },
+                    { text: 'เทพเจ้าอานูบิส แห่งอียิปต์', isCorrect: false },
+                    { text: 'เทพนารายณ์อวตารปางมัสยา', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ศิวลึงค์และฐานโยนิเป็นสัญลักษณ์ศักดิ์สิทธิ์แทนองค์พระศิวะในศาสนาพราหมณ์-ฮินดู',
+                    incorrect: 'ยังไม่ถูกต้อง! ศิวลึงค์เป็นสัญลักษณ์แทนองค์พระศิวะ'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'ประติมากรรมรูปพระโพธิสัตว์อวโลกิเตศวรที่พบในภาคใต้สะท้อนถึงศาสนาใด?',
+                options: [
+                    { text: 'พระพุทธศาสนานิกายมหายาน', isCorrect: true },
+                    { text: 'ศาสนาคริสต์ นิกายโปรเตสแตนต์', isCorrect: false },
+                    { text: 'ศาสนาฮินดู นิกายไวษณวนิกาย', isCorrect: false },
+                    { text: 'ศาสนาเชน นิกายทิฆัมพร', isCorrect: false },
+                    { text: 'ศาสนาขงจื๊อ', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พระโพธิสัตว์อวโลกิเตศวรเป็นสัญลักษณ์สำคัญของพระพุทธศาสนานิกายมหายาน',
+                    incorrect: 'ยังไม่ถูกต้อง! พระโพธิสัตว์อวโลกิเตศวรอยู่ในพระพุทธศาสนานิกายมหายาน'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'พิธีกรรมทางศาสนาในลังกาสุกะมักใช้สิ่งใดประกอบการสักการะสิ่งศักดิ์สิทธิ์?',
+                options: [
+                    { text: 'การจุดกำยาน เครื่องหอม และดอกไม้', isCorrect: true },
+                    { text: 'การเผาแผ่นกระดาษดอลลาร์', isCorrect: false },
+                    { text: 'การถวายเครื่องแก้วจากยุโรป', isCorrect: false },
+                    { text: 'การจุดพลุไฟขนาดใหญ่กลางคืน', isCorrect: false },
+                    { text: 'การโปรยหินสีจากทะเลทราย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! กำยานและไม้หอมถือเป็นเครื่องหอมศักดิ์สิทธิ์ที่ใช้บูชาในพิธีกรรมโบราณ',
+                    incorrect: 'ยังไม่ถูกต้อง! พิธีกรรมนิยมใช้น้ำหอม กำยาน และดอกไม้ในการสักการะ'
+                }
+            },
+            {
+                stageId: 'stage-3',
+                q: 'โบราณสถานบ้านจาเละ ในอำเภอยะรัง มีความสำคัญทางศาสนาอย่างไร?',
+                options: [
+                    { text: 'เป็นซากสถูปเจดีย์และศาสนสถานโบราณที่สำคัญ', isCorrect: true },
+                    { text: 'เป็นป้อมปราการค่ายทหารยุโรป', isCorrect: false },
+                    { text: 'เป็นท่าเทียบเรือดำน้ำโบราณ', isCorrect: false },
+                    { text: 'เป็นโรงงานถลุงแร่เหล็กขนาดใหญ่', isCorrect: false },
+                    { text: 'เป็นตลาดสดปรับอากาศโบราณ', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บ้านจาเละมีกลุ่มซากสถูปเจดีย์ก่อด้วยอิฐโบราณอายุกว่าพันปี',
+                    incorrect: 'ยังไม่ถูกต้อง! บ้านจาเละเป็นแหล่งศาสนสถานและซากสถูปเจดีย์โบราณสำคัญ'
+                }
+            },
+
+            // Category 4: บันทึกโบราณและการทูต (Questions 31-40)
+            {
+                stageId: 'stage-4',
+                q: 'เอกสารโบราณของชาวจีนเรียกชื่ออาณาจักร "ลังกาสุกะ" ว่าอย่างไร?',
+                options: [
+                    { text: 'หลางหยาซิว (Lang-ya-xiu)', isCorrect: true },
+                    { text: 'ซูโจว (Suzhou)', isCorrect: false },
+                    { text: 'ฉางอาน (Chang-an)', isCorrect: false },
+                    { text: 'กว่างโจว (Guangzhou)', isCorrect: false },
+                    { text: 'หนานจิง (Nanjing)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! จดหมายเหตุจีนโบราณบันทึกชื่อลังกาสุกะว่า "หลางหยาซิว" หรือ "หลางย่าซู"',
+                    incorrect: 'ยังไม่ถูกต้อง! จีนเรียกอาณาจักรลังกาสุกะในบันทึกว่า "หลางหยาซิว"'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'สมณทูตและพระภิกษุชาวจีนท่านใดที่เดินทางผ่านและเขียนบันทึกถึงลังกาสุกะ?',
+                options: [
+                    { text: 'พระอี้จิง (I-Ching)', isCorrect: true },
+                    { text: 'พระถังซัมจั๋ง (Xuanzang)', isCorrect: false },
+                    { text: 'พระฮั่วโต๋ (Hua Tuo)', isCorrect: false },
+                    { text: 'ขงจื๊อ (Confucius)', isCorrect: false },
+                    { text: 'เล่าจื๊อ (Laozi)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! พระอี้จิงเดินทางไปศึกษาพระธรรมที่อินเดียและแวะบันทึกเรื่องราวของลังกาสุกะไว้',
+                    incorrect: 'ยังไม่ถูกต้อง! พระอี้จิง (I-Ching) เป็นผู้เขียนบันทึกสำคัญเกี่ยวกับลังกาสุกะ'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'ลังกาสุกะเริ่มส่งคณะทูตไปเจริญสัมพันธไมตรีกับราชวงศ์จีนในสมัยใด?',
+                options: [
+                    { text: 'สมัยราชวงศ์เหลียง (พุทธศตวรรษที่ 11)', isCorrect: true },
+                    { text: 'สมัยราชวงศ์ชิง (พุทธศตวรรษที่ 22)', isCorrect: false },
+                    { text: 'สมัยราชวงศ์หมิง (พุทธศตวรรษที่ 19)', isCorrect: false },
+                    { text: 'สมัยราชวงศ์หยวน (พุทธศตวรรษที่ 18)', isCorrect: false },
+                    { text: 'สมัยสาธารณรัฐจีน (พุทธศตวรรษที่ 24)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บันทึกราชวงศ์เหลียงระบุว่าลังกาสุกะส่งทูตไปถวายเครื่องราชบรรณาการเมื่อ ค.ศ. 515',
+                    incorrect: 'ยังไม่ถูกต้อง! ลังกาสุกะส่งคณะทูตไปจีนตั้งแต่สมัยราชวงศ์เหลียง'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'เหตุใดราชวงศ์จีนจึงให้ความสำคัญกับการบันทึกเรื่องราวของลังกาสุกะ?',
+                options: [
+                    { text: 'เป็นเมืองท่าการค้าสำคัญบนเส้นทางสายไหมทะเล', isCorrect: true },
+                    { text: 'เป็นอาณาจักรบริวารที่ตั้งอยู่ในแผ่นดินจีน', isCorrect: false },
+                    { text: 'เป็นแหล่งผลิตชาและผ้าไหมขนาดใหญ่ที่สุด', isCorrect: false },
+                    { text: 'เป็นศูนย์กลางกองทัพเรือที่เข้มแข็งที่สุด', isCorrect: false },
+                    { text: 'เป็นเมืองหลวงเก่าแก่ของจักรพรรดิจีน', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะเป็นเมืองท่าจุดพักจอดเรือที่ปลอดภัยบนเส้นทางสายไหมทางทะเล',
+                    incorrect: 'ยังไม่ถูกต้อง! เพราะเป็นเมืองท่าการค้าและจุดแวะพักเรือที่สำคัญในมหาสมุทร'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'ลังกาสุกะมีความสัมพันธ์อันดีกับอาณาจักรโบราณใดในภาคใต้ของไทย?',
+                options: [
+                    { text: 'อาณาจักรศรีวิชัย และอาณาจักรตามพรลิงค์', isCorrect: true },
+                    { text: 'อาณาจักรล้านนา และอาณาจักรหริภุญชัย', isCorrect: false },
+                    { text: 'อาณาจักรทวารวดี และอาณาจักรโคตรบูรณ์', isCorrect: false },
+                    { text: 'อาณาจักรอยุธยา และอาณาจักรสุโขทัย', isCorrect: false },
+                    { text: 'อาณาจักรพุกาม และอาณาจักรขอม', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะมีความสัมพันธ์ทางวัฒนธรรมและการค้ากับศรีวิชัยและตามพรลิงค์',
+                    incorrect: 'ยังไม่ถูกต้อง! ลังกาสุกะมีความสัมพันธ์ใกล้ชิดกับศรีวิชัยและตามพรลิงค์'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'บันทึกของชาวจีนระบุว่า ลังกาสุกะตั้งอยู่ห่างจากอาณาจักรฟูนันไปทางทิศใด?',
+                options: [
+                    { text: 'ตั้งอยู่ทางทิศใต้ของอาณาจักรฟูนัน', isCorrect: true },
+                    { text: 'ตั้งอยู่ทางทิศเหนือสุดของประเทศจีน', isCorrect: false },
+                    { text: 'ตั้งอยู่ทางทิศตะวันตกเฉียงเหนือของอินเดีย', isCorrect: false },
+                    { text: 'ตั้งอยู่บนเกาะทางทิศตะวันออกของญี่ปุ่น', isCorrect: false },
+                    { text: 'ตั้งอยู่ทางทิศใต้ของทวีปแอฟริกา', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! จดหมายเหตุจีนระบุตำแหน่งลังกาสุกะว่าอยู่ทางทิศใต้ของอาณาจักรฟูนันบนคาบสมุทร',
+                    incorrect: 'ยังไม่ถูกต้อง! บันทึกจีนระบุว่าลังกาสุกะตั้งอยู่ทางทิศใต้ของอาณาจักรฟูนัน'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'บันทึกของพระอี้จิงระบุว่าพระภิกษุจีนแวะพักที่ลังกาสุกะเพื่อวัตถุประสงค์ใด?',
+                options: [
+                    { text: 'ศึกษาพระธรรม เรียนภาษา และรอเรือสัญจรไปอินเดีย', isCorrect: true },
+                    { text: 'เดินทางมาเปิดโรงเรียนสอนภาษาจีน', isCorrect: false },
+                    { text: 'เพื่อสร้างกำแพงหินป้องกันโจรสลัด', isCorrect: false },
+                    { text: 'เดินทางมาแข่งวาดภาพกับศิลปินมลายู', isCorrect: false },
+                    { text: 'เพื่อตามหาบ่อน้ำพุแห่งความเยาว์วัย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ลังกาสุกะเป็นศูนย์กลางการเรียนรู้ภาษาและจุดแวะพักของพระสงฆ์จีน',
+                    incorrect: 'ยังไม่ถูกต้อง! พระสงฆ์จีนแวะพักเพื่อเรียนภาษาและรอเรือเดินทางต่อข้ามมหาสมุทร'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'สินค้าที่ลังกาสุกะส่งไปถวายจักรพรรดิจีนในฐานะเครื่องราชบรรณาการคือสิ่งใด?',
+                options: [
+                    { text: 'นอแรด งาช้าง ไม้หอม และกั่วดัก (เครื่องหอม)', isCorrect: true },
+                    { text: 'นาฬิกาพก และเครื่องจักรกลยุโรป', isCorrect: false },
+                    { text: 'ผ้าขนสัตว์ และเนยแข็งจากเอเชียกลาง', isCorrect: false },
+                    { text: 'เครื่องปั้นดินเผากล่องดนตรี', isCorrect: false },
+                    { text: 'เหล็กกล้าและเพชรเม็ดใหญ่', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! บันทึกจีนระบุว่าบรรณาการจากลังกาสุกะคือนอแรด งาช้าง และเครื่องหอมจากป่า',
+                    incorrect: 'ยังไม่ถูกต้อง! เครื่องราชบรรณาการคือนอแรด งาช้าง และเครื่องหอม'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'เอกสารโบราณของอินเดีย (มหาภารตะ/ชาดก) เรียกดินแดนแถบนี้ด้วยชื่อสัญลักษณ์ใด?',
+                options: [
+                    { text: 'สุวรรณภูมิ (ดินแดนแห่งทองคำ)', isCorrect: true },
+                    { text: 'ยูโทเปีย (เมืองในอุดมคติ)', isCorrect: false },
+                    { text: 'แอตแลนติส (ทวีปที่สาบสูญ)', isCorrect: false },
+                    { text: 'เอลโดราโด (นครทองคำมายา)', isCorrect: false },
+                    { text: 'เมโสโปเตเมีย (ดินแดนสองแม่น้ำ)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! คำว่าสุวรรณภูมิในคัมภีร์อินเดียหมายถึงดินแดนเอเชียตะวันออกเฉียงใต้',
+                    incorrect: 'ยังไม่ถูกต้อง! อินเดียเรียกว่า "สุวรรณภูมิ" หมายถึงดินแดนแห่งทองคำ'
+                }
+            },
+            {
+                stageId: 'stage-4',
+                q: 'ลังกาสุกะได้รับการกล่าวถึงในบันทึกของนักภูมิศาสตร์ชาวอาหรับในชื่อว่าอะไร?',
+                options: [
+                    { text: 'ลังกาซูกุส (Langasukus)', isCorrect: true },
+                    { text: 'คาเธย์ (Cathay)', isCorrect: false },
+                    { text: 'มะละกา (Melaka)', isCorrect: false },
+                    { text: 'สยาม (Siam)', isCorrect: false },
+                    { text: 'บาบิโลน (Babylon)', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! นักเดินทางอาหรับบันทึกชื่อว่า "ลังกาซูกุส" หรือ "กากละ"',
+                    incorrect: 'ยังไม่ถูกต้อง! อาหรับเรียกชื่อลังกาสุกะว่า "ลังกาซูกุส"'
+                }
+            },
+
+            // Category 5: ธรรมชาติและการล่มสลาย (Questions 41-50)
+            {
+                stageId: 'stage-5',
+                q: 'สาเหตุหลักทางธรรมชาติที่ทำให้อาณาจักรลังกาสุกะเสื่อมความนิยมลงคืออะไร?',
+                options: [
+                    { text: 'ชายฝั่งทะเลและแม่น้ำตื้นเขินถอยห่างจากเมือง', isCorrect: true },
+                    { text: 'เกิดภูเขาไฟระเบิดพ่นเถ้าถ่านกลบเมือง', isCorrect: false },
+                    { text: 'เกิดอุกกาบาตขนาดใหญ่ตกใส่ตัวเมืองหลวง', isCorrect: false },
+                    { text: 'เกิดแผ่นดินไหวรุนแรงทำลายกำแพงเมือง', isCorrect: false },
+                    { text: 'เกิดคลื่นสึนามิยักษ์พัดทำลายเมืองทั้งหมด', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! การตื้นเขินของแม่น้ำและการถอยห่างของชายฝั่งทะเลทำให้เรือสินค้าขนาดใหญ่เข้ามาไม่ได้',
+                    incorrect: 'ยังไม่ถูกต้อง! สาเหตุหลักคือการเปลี่ยนแปลงทางธรรมชาติ ทะเลและแม่น้ำตื้นเขิน'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'เมื่อสายน้ำตื้นเขินและทะเลถอยห่างออกไป ส่งผลกระทบอย่างไรต่อลังกาสุกะ?',
+                options: [
+                    { text: 'เรือสินค้าขนาดใหญ่ไม่สามารถเทียบท่าค้าขายได้', isCorrect: true },
+                    { text: 'เกิดสภาพอากาศหนาวจัดจนมีหิมะตกหนัก', isCorrect: false },
+                    { text: 'เกิดบ่อน้ำร้อนและแก๊สพิษปะทุกลางเมือง', isCorrect: false },
+                    { text: 'เกิดพายุทรายกลบโบราณสถานทั้งหมด', isCorrect: false },
+                    { text: 'เกิดน้ำท่วมขังเมืองหลวงตลอดทั้งปี', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! เรือสำเภาต่างชาติไม่สามารถเข้ามาเทียบท่า ทำให้เศรษฐกิจการค้าหยุดชะงัก',
+                    incorrect: 'ยังไม่ถูกต้อง! ทำให้เรือสินค้าต่างชาติไม่สามารถจอดเทียบท่าเพื่อค้าขายได้'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'เมื่อเมืองท่าไม่สามารถทำการค้าได้ ผู้คนชาวลังกาสุกะตัดสินใจอย่างไร?',
+                options: [
+                    { text: 'พากันอพยพย้ายเมืองไปตั้งถิ่นฐานใกล้ชายฝั่ง', isCorrect: true },
+                    { text: 'ขุดคูน้ำและขุดอุโมงค์ลงไปอยู่อาศัยใต้ดิน', isCorrect: false },
+                    { text: 'สู้รบกับอาณาจักรข้างเคียงเพื่อแย่งดินแดน', isCorrect: false },
+                    { text: 'เปลี่ยนอาชีพเป็นเกษตรกรทำนาบนเทือกเขา', isCorrect: false },
+                    { text: 'สร้างยานเรือบินย้ายไปตั้งเมืองในต่างประเทศ', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ผู้คนละทิ้งเมืองเดิมและอพยพย้ายไปตั้งเมืองท่าแห่งใหม่ใกล้ชายฝั่ง (เช่น ปัตตานี)',
+                    incorrect: 'ยังไม่ถูกต้อง! ผู้คนพากันอพยพย้ายไปตั้งถิ่นฐานแห่งใหม่ใกล้ชายฝั่งทะเล'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'ปัจจุบัน ร่องรอยอารยธรรมและความยิ่งใหญ่ของลังกาสุกะหลงเหลือในรูปแบบใด?',
+                options: [
+                    { text: 'กลุ่มเมืองโบราณและโบราณสถานยะรัง ปัตตานี', isCorrect: true },
+                    { text: 'ปราสาทหินพนมรุ้ง จังหวัดบุรีรัมย์', isCorrect: false },
+                    { text: 'ปราสาทหินพิมาย จังหวัดนครราชสีมา', isCorrect: false },
+                    { text: 'พระบรมธาตุไชยา จังหวัดสุราษฎร์ธานี', isCorrect: false },
+                    { text: 'กำแพงเมืองโบราณ จังหวัดสุโขทัย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! กลุ่มโบราณสถานยะรัง ปัตตานี คือซากโบราณสถานที่ยืนยันความยิ่งใหญ่ของลังกาสุกะ',
+                    incorrect: 'ยังไม่ถูกต้อง! หลงเหลือเป็นกลุ่มเมืองโบราณและโบราณสถานยะรัง จังหวัดปัตตานี'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'ข้อคิดสำคัญที่เราได้รับจากการศึกษาประวัติศาสตร์อาณาจักรลังกาสุกะคืออะไร?',
+                options: [
+                    { text: 'สิ่งแวดล้อมทางธรรมชาติมีผลต่อความอยู่รอดของเมือง', isCorrect: true },
+                    { text: 'สงครามและการสู้รบเป็นสาเหตุเดียวที่ทำลายเมือง', isCorrect: false },
+                    { text: 'ธรรมชาติไม่มีอิทธิพลต่อการดำเนินชีวิตของมนุษย์', isCorrect: false },
+                    { text: 'การค้าต่างประเทศเป็นสิ่งที่สร้างความขัดแย้งเสมอ', isCorrect: false },
+                    { text: 'อาณาจักรโบราณทุกแห่งต้องล่มสลายภายใน 100 ปี', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! เราได้เรียนรู้ว่าธรรมชาติและสิ่งแวดล้อมมีอิทธิพลอย่างยิ่งต่อวิถีชีวิตและการดำรงอยู่ของอารยธรรมมนุษย์',
+                    incorrect: 'ยังไม่ถูกต้อง! ข้อคิดสำคัญคือการเปลี่ยนแปลงทางธรรมชาติมีอิทธิพลต่อความอยู่รอดของอารยธรรม'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'การอพยพผู้คนของลังกาสุกะไปตั้งเมืองใหม่ใกล้ชายฝั่งทะเลส่งผลให้เกิดเมืองใดในเวลาต่อมา?',
+                options: [
+                    { text: 'เมืองปัตตานีโบราณ (เมืองท่าแห่งใหม่)', isCorrect: true },
+                    { text: 'เมืองเชียงแสนในภาคเหนือ', isCorrect: false },
+                    { text: 'เมืองลพบุรีในภาคกลาง', isCorrect: false },
+                    { text: 'เมืองหลวงพระบางในประเทศลาว', isCorrect: false },
+                    { text: 'เมืองมะละกาในทวีปยุโรป', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! การย้ายศูนย์กลางเข้าหาชายฝั่งใหม่ก่อให้เกิดเมืองปัตตานีซึ่งกลายเป็นเมืองท่าสำคัญยุคต่อมา',
+                    incorrect: 'ยังไม่ถูกต้อง! การอพยพนำไปสู่การก่อตั้งเมืองท่าปัตตานีใกล้ชายฝั่งทะเล'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'ระยะทางที่ชายฝั่งทะเลในปัจจุบันถอยห่างจากโบราณสถานยะรังประมาณกิโลเมตร?',
+                options: [
+                    { text: 'ประมาณ 10 ถึง 15 กิโลเมตร', isCorrect: true },
+                    { text: 'ประมาณ 500 กิโลเมตร', isCorrect: false },
+                    { text: 'ไม่ถอยห่างเลย ยังติดทะเลเหมือนเดิม', isCorrect: false },
+                    { text: 'ประมาณ 1,000 กิโลเมตร', isCorrect: false },
+                    { text: 'ประมาณ 200 กิโลเมตร', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! จากการสำรวจทางภูมิศาสตร์ พบว่าชายฝั่งทะเลถอยห่างจากโบราณสถานยะรังประมาณ 10-15 กม.',
+                    incorrect: 'ยังไม่ถูกต้อง! ชายฝั่งทะเลถอยห่างจากโบราณสถานยะรังประมาณ 10-15 กิโลเมตร'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'โคลนตมและตะกอนที่พัดพามาจากแม่น้ำปัตตานีส่งผลต่อแม่น้ำสายเก่าอย่างไร?',
+                options: [
+                    { text: 'สะสมตัวจนทับถมกลายเป็นแผ่นดินตื้นเขิน', isCorrect: true },
+                    { text: 'กัดเซาะจนแม่น้ำลึกขึ้นเรื่อยๆ', isCorrect: false },
+                    { text: 'ทำให้เกิดแร่ทองคำไหลตามน้ำมา', isCorrect: false },
+                    { text: 'ทำให้แม่น้ำกลายเป็นน้ำแข็ง', isCorrect: false },
+                    { text: 'ทำให้เกิดทะเลสาบน้ำเค็มขนาดยักษ์', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! ตะกอนแม่น้ำทับถมเป็นเวลานานจนลำน้ำและชายฝั่งตื้นเขิน',
+                    incorrect: 'ยังไม่ถูกต้อง! ตะกอนจากแม่น้ำตื้นเขินทับถมจนสายน้ำสัญจรไม่ได้'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'การที่ลังกาสุกะสูญเสียความเป็นเมืองท่าส่งผลให้เส้นทางสายไหมทะเลเปลี่ยนไปอย่างไร?',
+                options: [
+                    { text: 'พ่อค้าหันไปใช้เมืองท่าอื่นใกล้ชายฝั่งแทน', isCorrect: true },
+                    { text: 'หยุดการค้าทางทะเลทั่วโลกทันที', isCorrect: false },
+                    { text: 'พ่อค้าหันไปใช้เครื่องบินบรรทุกสินค้าแทน', isCorrect: false },
+                    { text: 'พ่อค้าเปลี่ยนไปขี่อูฐข้ามทะเลแทน', isCorrect: false },
+                    { text: 'ไม่มีการค้าขายในภูมิภาคนี้อีกเลย', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! เส้นทางเรือสินค้าหันไปใช้เมืองท่าที่มีน้ำลึกและใกล้ทะเลมากกว่า',
+                    incorrect: 'ยังไม่ถูกต้อง! พ่อค้าหันไปใช้เมืองท่าแห่งอื่นใกล้ชายฝั่งทะเลแทน'
+                }
+            },
+            {
+                stageId: 'stage-5',
+                q: 'คุณค่าที่สำคัญที่สุดของการอนุรักษ์โบราณสถานยะรัง ปัตตานี คือเรื่องใด?',
+                options: [
+                    { text: 'เป็นแหล่งเรียนรู้ประวัติศาสตร์และอารยธรรมภาคใต้', isCorrect: true },
+                    { text: 'ขุดเอาศิลาแลงไปสร้างตึกสมัยใหม่', isCorrect: false },
+                    { text: 'เปลี่ยนโบราณสถานเป็นสนามแข่งรถ', isCorrect: false },
+                    { text: 'ทุบทำลายเพื่อสร้างห้างสรรพสินค้า', isCorrect: false },
+                    { text: 'ถมดินสร้างโรงงานอุตสาหกรรมหนัก', isCorrect: false }
+                ],
+                feedback: {
+                    correct: 'ถูกต้อง! โบราณสถานยะรังเป็นมรดกทางวัฒนธรรมที่สำคัญยิ่งในการศึกษาประวัติศาสตร์ไทยและคาบสมุทรมลายู',
+                    incorrect: 'ยังไม่ถูกต้อง! คุณค่าสูงสุดคือการเป็นแหล่งเรียนรู้ประวัติศาสตร์และอารยธรรมภาคใต้'
+                }
+            }
+        ];
+
+        const gameDataMeta = {
+            title: 'การผจญภัยในอาณาจักร "ลังกาสุกะ"',
+            stageTitles: [
+                { id: 'stage-1', title: 'ด่านที่ 1: เมืองท่าและการค้าขาย', caption: 'ภาพจำลองเมืองท่าโบราณ แหล่งศูนย์กลางการค้าไม้หอมและเครื่องเทศในอดีต', scenario: 'คุณเดินทางถึงเมืองท่าลังกาสุกะที่คึกคัก มีเรือสินค้าต่างชาติเทียบท่าหลายสิบลำ' },
+                { id: 'stage-2', title: 'ด่านที่ 2: พระราชาและการปกครอง', caption: 'ภาพจิตรกรรมสลักขบวนเสด็จกษัตริย์ทรงช้างตามบันทึกประวัติศาสตร์โบราณ', scenario: 'เสียงกลองดังขึ้น ผู้คนนั่งลงเคารพขบวนเสด็จของกษัตริย์แห่งลังกาสุกะ' },
+                { id: 'stage-3', title: 'ด่านที่ 3: ศาสนาและอารยธรรม', caption: 'ภาพโบราณสถานสถาปัตยกรรมทางศาสนาที่ได้รับอิทธิพลจากอินเดีย', scenario: 'คุณเดินผ่านศาสนสถานโบราณ ได้ยินเสียงสวดมนต์และกลิ่นหอมของกำยาน' },
+                { id: 'stage-4', title: 'ด่านที่ 4: บันทึกโบราณและการทูต', caption: 'ภาพบันทึกประวัติศาสตร์จีนโบราณและเส้นทางเรือสินค้าทางทะเล', scenario: 'คุณกำลังศึกษาแผ่นพับบันทึกประวัติศาสตร์โบราณของชาติต่างๆ' },
+                { id: 'stage-5', title: 'ด่านที่ 5: ธรรมชาติและการล่มสลาย', caption: 'ภาพแม่น้ำและชายฝั่งทะเลที่ตื้นเขิน ทำให้เรือสินค้าโบราณสัญจรไม่ได้', scenario: 'กาลเวลาผ่านไปหลายร้อยปี คุณสังเกตเห็นการเปลี่ยนแปลงทางธรรมชาติของเมืองท่า' }
+            ]
+        };
+
+        const gameArea = document.getElementById('game-area');
+        const progressBarContainer = document.getElementById('progress-bar-container');
+        const progressBar = document.getElementById('progress-bar');
+        const stageBadgeBar = document.getElementById('stage-badge');
+        const stageCountText = document.getElementById('stage-count-text');
+        const questionCountText = document.getElementById('question-count-text');
+        const scoreText = document.getElementById('score-text');
+
+        let playerData = {
+            name: '',
+            className: '',
+            studentNo: '',
+            avatarIcon: '🧙‍♂️',
+            avatarName: 'นักปราชญ์'
+        };
+
+        let activeGameStages = []; // Holds 5 stages, each with 5 randomly picked questions
+        let currentStageIndex = 0;
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+        let stageScores = [0, 0, 0, 0, 0]; // Track score per stage out of 5 questions
+
+        const TOTAL_STAGES = 5;
+        const QUESTIONS_PER_STAGE = 5;
+        const TOTAL_QUESTIONS = 25; // 5 stages * 5 questions
+        const POINTS_PER_QUESTION = 10;
+        const PASSING_CORRECT_COUNT = 4; // 80% of 5 questions = 4
+
+        // Fisher-Yates Shuffle Algorithm
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Generate 5 active game stages by picking 5 random questions per category from pool
+        function generateGameSession() {
+            activeGameStages = gameDataMeta.stageTitles.map(stMeta => {
+                const categoryPool = masterQuestionPool.filter(q => q.stageId === stMeta.id);
+                const picked5Questions = shuffleArray(categoryPool).slice(0, QUESTIONS_PER_STAGE);
+                return {
+                    ...stMeta,
+                    questions: picked5Questions
+                };
+            });
+            stageScores = [0, 0, 0, 0, 0];
+        }
+
+        // Avatar selector interactions
+        document.querySelectorAll('#avatar-grid .avatar-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('#avatar-grid .avatar-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                playerData.avatarIcon = this.dataset.avatar;
+                playerData.avatarName = this.dataset.label;
+            });
+        });
+
+        document.getElementById('btn-start-game').addEventListener('click', validateAndStart);
+
+        function validateAndStart() {
+            const nameInput = document.getElementById('input-student-name').value.trim();
+            const classInput = document.getElementById('input-student-class').value.trim();
+            const noInput = document.getElementById('input-student-no').value.trim();
+            const errorEl = document.getElementById('form-error');
+
+            if (!nameInput || !classInput || !noInput) {
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            errorEl.style.display = 'none';
+            playerData.name = nameInput;
+            playerData.className = classInput;
+            playerData.studentNo = noInput;
+
+            // Show HUD elements
+            progressBarContainer.style.display = 'block';
+            stageBadgeBar.style.display = 'flex';
+
+            document.getElementById('player-name-display').textContent = `👤 ผู้เล่น: ${playerData.avatarIcon} ${playerData.name} (${playerData.avatarName})`;
+            document.getElementById('player-class-display').textContent = `ชั้น: ${playerData.className} | เลขที่: ${playerData.studentNo}`;
+
+            generateGameSession();
+            startGame();
+        }
+
+        function startGame() {
+            currentStageIndex = 0;
+            currentQuestionIndex = 0;
+            totalScore = 0;
+            stageScores = [0, 0, 0, 0, 0];
+            updateUIStats();
+            renderCurrentQuestion();
+        }
+
+        function updateUIStats() {
+            const overallQuestionNumber = (currentStageIndex * QUESTIONS_PER_STAGE) + currentQuestionIndex + 1;
+            const progressPercent = ((overallQuestionNumber - 1) / TOTAL_QUESTIONS) * 100;
+            
+            progressBar.style.width = `${progressPercent}%`;
+            stageCountText.textContent = `ด่านที่ ${currentStageIndex + 1}/5: ${activeGameStages[currentStageIndex].title}`;
+            questionCountText.textContent = `ข้อ ${currentQuestionIndex + 1}/${QUESTIONS_PER_STAGE} (รวม ${overallQuestionNumber}/${TOTAL_QUESTIONS})`;
+            scoreText.textContent = `⭐ คะแนน: ${totalScore} / ${TOTAL_QUESTIONS * POINTS_PER_QUESTION}`;
+        }
+
+        function renderCurrentQuestion() {
+            const stage = activeGameStages[currentStageIndex];
+            const qData = stage.questions[currentQuestionIndex];
+            const illustrationSvg = stageIllustrations[stage.id] || '';
+            const prefixes = ['ก', 'ข', 'ค', 'ง', 'จ'];
+
+            // Shuffle options for randomized correct answer position
+            const shuffledOptions = shuffleArray(qData.options);
+
+            updateUIStats();
+
+            gameArea.innerHTML = `
+                <div id="${stage.id}" class="game-stage active">
+                    <div class="image-card">
+                        ${illustrationSvg}
+                        <div class="image-caption">🎨 ${stage.caption}</div>
+                    </div>
+                    
+                    <p class="scenario">📖 ${stage.scenario}</p>
+                    <p class="question">❓ ข้อที่ ${currentQuestionIndex + 1}: ${qData.q}</p>
+                    
+                    <div class="options">
+                        ${shuffledOptions.map((opt, i) => `
+                            <button class="btn-option" data-correct="${opt.isCorrect}">
+                                <span class="option-prefix">${prefixes[i]}</span>
+                                <span>${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="feedback"></div>
+                    
+                    <div class="actions-bar">
+                        <button id="btn-next" class="btn-action btn-primary-action" style="display:none;">ข้อถัดไป ➔</button>
+                    </div>
+                </div>
+            `;
+
+            const options = gameArea.querySelectorAll('.btn-option');
+            options.forEach(option => {
+                option.addEventListener('click', handleAnswer);
+            });
+
+            const nextButton = gameArea.querySelector('#btn-next');
+            nextButton.addEventListener('click', advanceQuestion);
+        }
+
+        function handleAnswer(event) {
+            const selectedBtn = event.currentTarget;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+            const feedbackEl = gameArea.querySelector('.feedback');
+            const stage = activeGameStages[currentStageIndex];
+            const qData = stage.questions[currentQuestionIndex];
+
+            // Disable all options
+            gameArea.querySelectorAll('.btn-option').forEach(btn => {
+                btn.disabled = true;
+            });
+
+            const correctText = (qData.feedback && qData.feedback.correct) 
+                ? qData.feedback.correct 
+                : "ถูกต้อง! คุณทำได้ยอดเยี่ยมมากครับ";
+
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                feedbackEl.innerHTML = `<strong>✨ ${correctText}</strong>`;
+                feedbackEl.className = 'feedback correct';
+                totalScore += POINTS_PER_QUESTION;
+                stageScores[currentStageIndex] += 1;
+                scoreText.textContent = `⭐ คะแนน: ${totalScore} / ${TOTAL_QUESTIONS * POINTS_PER_QUESTION}`;
+            } else {
+                selectedBtn.classList.add('incorrect');
+                // NO ANSWER REVEAL ON INCORRECT! Simple hint without showing correct answer option or text.
+                feedbackEl.innerHTML = `<strong>❌ ยังไม่ถูกต้อง (เพื่อความท้าทาย ระบบจะไม่เฉลยข้อถูก ทบทวนเนื้อหาแล้วลองใหม่นะครับ!)</strong>`;
+                feedbackEl.className = 'feedback incorrect';
+            }
+
+            feedbackEl.style.display = 'block';
+            const nextBtn = gameArea.querySelector('#btn-next');
+            if (nextBtn) {
+                nextBtn.style.display = 'inline-block';
+            }
+        }
+
+        function advanceQuestion() {
+            const stage = activeGameStages[currentStageIndex];
+
+            if (currentQuestionIndex < stage.questions.length - 1) {
+                currentQuestionIndex++;
+                renderCurrentQuestion();
+            } else {
+                // End of current stage -> Evaluate 80% passing rule (at least 4 out of 5 correct)
+                evaluateStageResult();
+            }
+        }
+
+        function evaluateStageResult() {
+            const currentStageScore = stageScores[currentStageIndex]; // Correct questions out of 5
+            const passPercent = (currentStageScore / QUESTIONS_PER_STAGE) * 100;
+            const isPassed = currentStageScore >= PASSING_CORRECT_COUNT;
+            const isLastStage = currentStageIndex === TOTAL_STAGES - 1;
+
+            const stageMeta = activeGameStages[currentStageIndex];
+
+            let cardClass = isPassed ? "passed" : "failed";
+            let statusIcon = isPassed ? "🎉" : "⚠️";
+            let statusTitle = isPassed ? `ผ่านด่านที่ ${currentStageIndex + 1} เรียบร้อยแล้ว!` : `ยังไม่ผ่านด่านที่ ${currentStageIndex + 1}`;
+            let statusMsg = isPassed 
+                ? `ยอดเยี่ยมมาก! คุณทำถูกต้อง <strong>${currentStageScore} จาก 5 ข้อ (${passPercent}%)</strong> ผ่านเกณฑ์ 80% แล้ว`
+                : `น่าเสียดาย! คุณทำได้ <strong>${currentStageScore} จาก 5 ข้อ (${passPercent}%)</strong> เกณฑ์การผ่านคือ 80% (ต้องได้ 4 ข้อขึ้นไป)`;
+
+            let actionButtons = "";
+            if (isPassed && !isLastStage) {
+                actionButtons = `<button id="btn-stage-next" class="btn-action btn-primary-action">ผ่านเข้าสู่ด่านที่ ${currentStageIndex + 2} 🚀</button>`;
+            } else if (isPassed && isLastStage) {
+                actionButtons = `<button id="btn-show-summary" class="btn-action btn-primary-action">ดูสรุปผลคะแนนรวม 🏆</button>`;
+            } else {
+                actionButtons = `<button id="btn-retry-stage" class="btn-action btn-retry-action">🔄 ทำด่านที่ ${currentStageIndex + 1} ใหม่อีกครั้ง (Retry Stage)</button>`;
+            }
+
+            gameArea.innerHTML = `
+                <div class="game-stage active">
+                    <div class="stage-result-card ${cardClass}">
+                        <div style="font-size: 3rem; margin-bottom: 0.5rem;">${statusIcon}</div>
+                        <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem;">${statusTitle}</h3>
+                        <p style="font-size: 1.05rem; margin-bottom: 1rem;">${statusMsg}</p>
+                        <p style="font-size: 0.95rem; opacity: 0.9;">ด่าน: ${stageMeta.title}</p>
+                    </div>
+
+                    <div class="actions-bar" style="justify-content: center; margin-top: 1.5rem;">
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+
+            if (isPassed && !isLastStage) {
+                document.getElementById('btn-stage-next').addEventListener('click', () => {
+                    currentStageIndex++;
+                    currentQuestionIndex = 0;
+                    renderCurrentQuestion();
+                });
+            } else if (isPassed && isLastStage) {
+                document.getElementById('btn-show-summary').addEventListener('click', showFinalScreen);
+            } else {
+                document.getElementById('btn-retry-stage').addEventListener('click', retryCurrentStage);
+            }
+        }
+
+        function retryCurrentStage() {
+            // Deduct previous score gained in this stage attempt
+            const prevStageCorrect = stageScores[currentStageIndex];
+            totalScore -= (prevStageCorrect * POINTS_PER_QUESTION);
+            stageScores[currentStageIndex] = 0;
+
+            // Pick a fresh set of 5 questions for this stage from pool
+            const categoryPool = masterQuestionPool.filter(q => q.stageId === activeGameStages[currentStageIndex].id);
+            activeGameStages[currentStageIndex].questions = shuffleArray(categoryPool).slice(0, QUESTIONS_PER_STAGE);
+
+            currentQuestionIndex = 0;
+            renderCurrentQuestion();
+        }
+
+        function showFinalScreen() {
+            const final = gameDataMeta;
+            progressBar.style.width = `100%`;
+            stageCountText.textContent = `ภารกิจเสร็จสมบูรณ์!`;
+            questionCountText.textContent = `ผ่านทั้ง 5 ด่าน`;
+            scoreText.textContent = `⭐ คะแนนรวม: ${totalScore} / 250`;
+
+            let rank = "ปรมาจารย์ประวัติศาสตร์ลังกาสุกะ 🏆";
+            if (totalScore < 180) {
+                rank = "นักผจญภัยฝึกหัด 🌟";
+            } else if (totalScore < 220) {
+                rank = "นักสำรวจประวัติศาสตร์ผู้เชี่ยวชาญ 🎖️";
+            }
+
+            gameArea.innerHTML = `
+                <div id="final-screen" class="game-stage active">
+                    <div class="final-badge">🏆</div>
+                    <h2>ภารกิจสำเร็จลุล่วง! คุณผ่านครบทั้ง 5 ด่าน 🎉</h2>
+                    <div class="rank-title">${rank}</div>
+                    
+                    <!-- Student Profile Summary Card -->
+                    <div class="student-profile-card">
+                        <h4>📋 ข้อมูลผู้เล่นและผลสอบรวม:</h4>
+                        <p><strong>ตัวละครประจำตัว:</strong> <span style="font-size: 1.3rem;">${playerData.avatarIcon}</span> ${playerData.avatarName}</p>
+                        <p><strong>ชื่อ - นามสกุล:</strong> ${playerData.name}</p>
+                        <p><strong>ระดับชั้น:</strong> ${playerData.className} | <strong>เลขที่:</strong> ${playerData.studentNo}</p>
+                        <p><strong>คะแนนรวมสะสม:</strong> <span style="font-size: 1.25rem; font-weight: bold; color: #b45309;">${totalScore} / 250 คะแนน</span> (เกณฑ์ผ่าน 80% ทุกด่าน)</p>
+                    </div>
+
+                    <p style="font-size: 1.05rem; color: var(--muted); margin-top: 0.5rem;">คุณได้ผ่านการทดสอบประวัติศาสตร์อาณาจักรลังกาสุกะอย่างลึกซึ้งและรอบด้าน!</p>
+                    
+                    <div class="final-summary">
+                        <h4>📚 สรุปภาพรวมความรู้ประวัติศาสตร์ลังกาสุกะ (ม.1):</h4>
+                        <ul>
+                            <li><strong>ด่านที่ 1 การค้า:</strong> เป็นเมืองท่าสำคัญ สินค้าขึ้นชื่อคือไม้หอม กำยาน และเครื่องเทศ ค้าขายกับอินเดีย จีน และอาหรับ</li>
+                            <li><strong>ด่านที่ 2 กษัตริย์:</strong> เสด็จด้วยขบวนประทับบนกูบช้างมีผ้าขาวกั้นตามบันทึกจีน มีคูเมืองล้อมรอบอย่างรัดกุม</li>
+                            <li><strong>ด่านที่ 3 ศาสนา:</strong> ยุคแรกนับถือพราหมณ์-ฮินดูและพุทธมหายาน ก่อนเปลี่ยนมารับศาสนาอิสลามในยุคหลัง</li>
+                            <li><strong>ด่านที่ 4 การทูต:</strong> จีนบันทึกในชื่อ "หลางหยาซิว" พระอี้จิงบันทึกการเดินทาง และส่งทูตไปจีนตั้งแต่สมัยราชวงศ์เหลียง</li>
+                            <li><strong>ด่านที่ 5 การล่มสลาย:</strong> เกิดจากธรรมชาติ ทะเลและแม่น้ำถอยห่างจนทำการค้าไม่ได้ เกิดการอพยพย้ายเมือง</li>
+                        </ul>
+                    </div>
+
+                    <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem; font-weight: 600;">
+                        ✨ Created by Thanadech Jutisongkhla ชั้น ม.1/2 เลขที่ 7
+                    </div>
+
+                    <button id="btn-restart" class="btn-action btn-primary-action" style="display: inline-block; max-width: 280px;">🔄 เริ่มเล่นใหม่อีกครั้ง</button>
+                </div>
+            `;
+
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>
